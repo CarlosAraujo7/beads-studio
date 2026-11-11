@@ -1,6 +1,6 @@
 """Diálogo "Salvar molde" com nome comprido (pedido do dono, 2026-11-04: o nome saía cortado e aparecia barra de rolagem lateral).
 Confere, em 1280 e 390 de largura: sem rolagem lateral no diálogo, o botão "Salvar alterações em …" cabe na largura, o nome é cortado com reticências, o title tem o nome inteiro,
-e o mesmo lugar/tamanho do botão com nome curto e comprido (regra 4.11). Também confere a galeria só com as abas Moldes e Projetos 3D.
+e o mesmo lugar/tamanho do botão com nome curto e comprido (regra 4.11). Também confere as abas da galeria (Moldes, Pequenos e Projetos 3D).
 Rodar: python -m http.server 8765 na raiz do projeto e  python -u tools/testes/t_savename.py"""
 import asyncio, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,7 +40,8 @@ async def run(w, h, tag):
         print(tag, 'abas da galeria:', r)
         await b.shot(OUT + f'savename_{tag}_galeria.png')
         tabs = json.loads(r)
-        ok = ok and len(tabs) == 2 and tabs[0].startswith('Moldes') and tabs[1].startswith('Projetos 3D')
+        # Moldes e Projetos 3D sempre; Pequenos entre eles quando o catálogo tem as cópias mini30- (2026-11-09; a aba Sem preto saiu em 2026-11-10)
+        ok = ok and tabs[0].startswith('Moldes') and tabs[-1].startswith('Projetos 3D') and len(tabs) in (2, 3) and (len(tabs) == 2 or tabs[1].startswith('Pequenos'))
         print(tag, 'erros de página:', await b.js("JSON.stringify(window.__erros)"))
         print(tag, 'RESUMO:', 'OK' if ok else 'FALHA')
     finally:

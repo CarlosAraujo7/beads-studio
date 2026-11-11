@@ -96,9 +96,14 @@ async def main():
             v = await visible_stats(b, '.tcard'); passos += 1; piores = max(piores, v['emBranco'])
         check('lista Todos: rolando até o fim nada visível fica em branco', piores == 0, 'passos %d, pior %d' % (passos, piores))
         # ---- voltar na lista Todos (montada inteira): mesma rolagem
-        await b.js("document.getElementById('tplMain').scrollTop=6000", 0.5)
-        sy = await b.js("document.getElementById('tplMain').scrollTop")
-        mid = await b.js("""(()=>{const m=document.getElementById('tplMain').getBoundingClientRect();const e=[...document.querySelectorAll('.tcard')].find(x=>{const r=x.getBoundingClientRect();return r.top>m.top+160&&r.bottom<m.bottom-40});e.querySelector('.tmain').click();return e.dataset.id})()""")
+        # com mais moldes o 6000 px pode cair numa seção cujos cartões ainda não foram pintados (content-visibility): tenta várias posições até achar um cartão inteiro na faixa de leitura
+        mid = None
+        for pos in (6000, 5000, 7000, 4000, 8000, 3000, 9000):
+            await b.js("document.getElementById('tplMain').scrollTop=%d" % pos, 0.5)
+            sy = await b.js("document.getElementById('tplMain').scrollTop")
+            mid = await b.js("""(()=>{const m=document.getElementById('tplMain').getBoundingClientRect();const e=[...document.querySelectorAll('.tcard')].find(x=>{const r=x.getBoundingClientRect();return r.top>m.top+160&&r.bottom<m.bottom-40});if(!e)return null;e.querySelector('.tmain').click();return e.dataset.id})()""")
+            if mid: break
+        check('lista Todos: achou um cartão na faixa de leitura para abrir', bool(mid), str(mid))
         await asyncio.sleep(0.8)
         await b.js("document.getElementById('btnBack').click()", 1.5)
         sy2 = await b.js("document.getElementById('tplMain').scrollTop")

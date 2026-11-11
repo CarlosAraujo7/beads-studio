@@ -1,4 +1,4 @@
-import asyncio, sys, json
+import asyncio, json, sys
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cdp import Browser
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out') + os.sep
@@ -44,6 +44,15 @@ async def main():
           const row=[...box.children].find(x=>/H12/.test(x.innerText));return JSON.stringify({h12:row?row.innerText.replace(/\\s+/g,' '):null,n:box.children.length})})()""")
         print('ajustar cores:', r)
         await b.shot(OUT + 'alias_ui_ajustar.png')
+        # 6) B12 (2026-11-11: não existe nas cartelas; vale a B8): some do menu, texto próprio na lista, o importador nunca a escolhe e a H1 vira D8
+        r = await b.js("""(async()=>{document.querySelector('#tabsCreate button[data-tab=counts]').click();
+          const q=CODE_IDX.B12;let k=0;for(let i=0;i<S.grid.length&&k<5;i++)if(S.grid[i]&&S.grid[i]!==CODE_IDX.H12){S.grid[i]=q;k++}
+          recount();renderCounts();await new Promise(r=>setTimeout(r,200));
+          const row=document.querySelector('#countList .crow[data-v="'+q+'"]');
+          openColors();await new Promise(r=>setTimeout(r,300));const lin=[...document.getElementById('colList').children].find(x=>/B12/.test(x.innerText));
+          return JSON.stringify({aliasB12:ALIAS_OF.B12,linha:row?row.innerText.replace(/\\s+/g,' '):null,ajustar:lin?lin.innerText.replace(/\\s+/g,' '):null,dica:lin&&lin.querySelector('[title^="Esse c"]')?true:false,aliasCodes:ALIAS_CODES,h1:CODE_IDX.H1,d8:CODE_IDX.D8})})()""")
+        print('B12:', r)
+        rr = json.loads(r); assert rr['aliasB12'] == 'B8' and 'não existe' in (rr['linha'] or '') and rr['dica'] and 'B12' in rr['aliasCodes'], 'B12 mal tratada'
         print('erros de página:', await b.js("JSON.stringify(window.__erros)"))
     finally:
         await b.close()

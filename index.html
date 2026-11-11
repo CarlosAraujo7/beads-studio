@@ -1517,7 +1517,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid var(--l
   <div class="subpop-f"><span>As cores da tela são estimadas de foto: confira na conta de verdade.</span><button class="btn sm" id="subOther" type="button">Outra cor…</button></div>
 </div>
 
-<script>(function(){var b='20261106f',v=b;try{var s=JSON.parse(localStorage.getItem('beadstudio.tplv')||'null');if(s&&s.base===b)v=b+'-'+s.t}catch(e){}window.TPL_BASE_V=b;document.write('<script src="templates.js?v='+v+'"><\/script><script src="projetos3d.js?v='+b+'"><\/script><script src="remessas.js?v='+b+'"><\/script>')})();</script>
+<script>(function(){var b='20261111c',v=b;try{var s=JSON.parse(localStorage.getItem('beadstudio.tplv')||'null');if(s&&s.base===b)v=b+'-'+s.t}catch(e){}window.TPL_BASE_V=b;document.write('<script src="templates.js?v='+v+'"><\/script><script src="projetos3d.js?v='+b+'"><\/script><script src="remessas.js?v='+b+'"><\/script>')})();</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1651,7 +1651,7 @@ const DEFAULT_PALETTE = [
 /* cores novas cujo hex foi ESTIMADO da foto do anúncio (marcadas com ~ em Ajustar cores) */
 const VIVID_DEFAULT = 70;   /* vivacidade padrão (%): o 3º valor de cada cor já vem com ela; o 4º é a medida crua da foto (100%) */
 /* contas que na prática são OUTRA (o H12 é o mesmo creme da A1): não aparecem para escolher e nunca são destino de troca de cores; os moldes antigos que tinham H12 já foram trocados */
-const ALIAS_OF = {"H12": "A1"};
+const ALIAS_OF = {"B12": "B8", "H12": "A1"};
 const EST_CODES = new Set(["B3", "C3", "D9", "E2", "G1", "A4", "B5", "C5", "D6", "E4", "G5", "A6", "B8", "C8", "D7", "F5", "G7", "A7", "A1", "A3", "A5", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "B1", "B2", "B4", "B6", "B7", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18", "B19", "B20", "C1", "C2", "C4", "C6", "C7", "C9", "C10", "C11", "C13", "C14", "C15", "C16", "C17", "D1", "D2", "D3", "D5", "D8", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D20", "D21", "E1", "E3", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "G2", "G3", "G6", "G8", "G9", "G13", "G14", "G17", "H6", "H12", "M5", "M6", "M9", "M12"]);
 /*PAL-END*/
 /* paleta ANTERIOR (estimada da foto do anúncio e da tabela impressa), guardada só para o botão "Voltar às cores antigas" em Ajustar cores (2026-11-02): fora do bloco PAL, que o sync_palette_to_app.py regrava */
@@ -2586,8 +2586,11 @@ $('#repFrom').addEventListener('change',renderRepSugg);$('#repTo').addEventListe
    ===================================================================== */
 const RC3={skinT:10,hueW:0.35,hueFree:12,skinHueFree:18,chromaW:0.45,chromaFree:10,dullW:0.15,dullFree:20,darkW:0.35,lightW:0.12,dupPen:5,sameT:3,countK:6,lam:1.5,cap:30,rho:0.8,top:10,passes:8,lw:1.5,slack:8};
 const SKIN_NEW_CODES=['E11','E1','E14','E15','G1','A9','A12','F1','F14','G2','G3','G9','E8','H12','A1','G14','M9'];
-/* contas que NÃO contam como separadas: o H12 é o mesmo creme da A1 (o dono, 2026-11-02, "o H12 não existe nas cartelas e dá certo trocar pela A1"); nunca é destino de uma troca */
-const ALIAS_CODES=['H12'];
+/* contas que NÃO contam como separadas: o H12 é o mesmo creme da A1 (o dono, 2026-11-02, "o H12 não existe nas cartelas e dá certo trocar pela A1") e a B12 não existe nas cartelas (o dono, 2026-11-11: "não existe a cor B12 nas paletas… já passei olhando todas"; vale a B8); nunca são destino de uma troca */
+const ALIAS_CODES=['H12','B12'];
+/* o que dizer de cada uma (ALIAS_OF vem da paleta; o texto é daqui) */
+const ALIAS_NOTE={H12:'Na bandeja é o mesmo creme da A1',B12:'Esse código não existe nas cartelas do kit: use a B8 (a verde mais parecida)'};
+const aliasNote=code=>ALIAS_NOTE[code]||('É a mesma conta da '+ALIAS_OF[code]);
 const lchOf=l=>[l[0],Math.hypot(l[1],l[2]),(Math.atan2(l[2],l[1])*180/Math.PI+360)%360];
 const angDiff=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
 function isSkinOld(l){const [L,C,h]=lchOf(l);return (L>=76&&C>=7&&C<=31&&h>=35&&h<=80)||(L>=80&&C>=7&&C<=26&&h>80&&h<=105)}
@@ -2779,7 +2782,7 @@ function renderCounts(){
     const p=PALETTE[v-1],n=counts[v],st=S.stock[p.code];
     return `<div class="crow${S.color===v?' on':''}${S.hlLock===v?' lock':''}" data-v="${v}" style="--c:${p.hex}" tabindex="0"${S.color===v?' aria-current="true"':''} title="Clique para pintar com ${p.code} — ${p.name}">
       <span class="swb"><span class="sw" style="background:${p.hex};color:${p.ink}">${p.code}</span></span>
-      <div class="nm"><b>${p.name}</b><small>${(n/total*100).toFixed(1).replace('.',',')}% do desenho${ALIAS_OF[p.code]?` · é a mesma conta da ${ALIAS_OF[p.code]}`:''}${confBadge(v)}</small></div>
+      <div class="nm"><b>${p.name}</b><small>${(n/total*100).toFixed(1).replace('.',',')}% do desenho${ALIAS_OF[p.code]?` · ${p.code==='B12'?'esse código não existe: use a B8':'é a mesma conta da '+ALIAS_OF[p.code]}`:''}${confBadge(v)}</small></div>
       <div class="num">${fmt(n)}</div>
       <div class="stockbox"><input type="number" min="0" inputmode="numeric" placeholder="tenho" value="${st==null?'':st}" data-code="${p.code}" aria-label="Quantas contas ${p.name} você tem"><small></small></div>
       <button type="button" class="swapbtn" data-sub="${v}" title="Cores substitutas: veja as parecidas com ${p.code} e troque em todo o desenho" aria-label="Cores substitutas de ${p.code}" aria-haspopup="dialog" aria-expanded="false">${icon('swap',15)}</button>
@@ -3423,11 +3426,21 @@ let tplQuery='', tplSelMode=false, tplShownIds=[], tplAutoPlate=false;
 /* abas da galeria (pedido do dono, 2026-11-04: "apague as abas de 2 e 4 placas… o sistema só deve ter moldes de 1 placa e 3D"): '1' = Moldes (todos os moldes planos; desde
    2026-11-04 o catálogo só tem moldes de 1 placa: os 103 maiores foram apagados a pedido dele) e 'd' = Projetos 3D (peças planas que se montam; dados em projetos3d.js).
    platesOf/plateKey continuam: a tela inicial (Novidades, molde do dia, vitrine) mostra só moldes de 1 placa (S.plate x S.plate pinos). */
-const PLATE_KEY='beadstudio.plates', PLATE_TABS=['1','d'];
+const PLATE_KEY='beadstudio.plates', PLATE_TABS=['1','p','d'];
 let tplPlates=lsGet(PLATE_KEY,'1');if(!PLATE_TABS.includes(tplPlates))tplPlates='1';
 const platesOf=t=>Math.ceil(t.w/S.plate)*Math.ceil(t.h/S.plate);
-const plateKey=t=>{const n=platesOf(t);return n>=5?'5':String(Math.max(1,n))};
-const inPlateTab=(t,k)=>k==='1';
+/* aba "Pequenos" ('p'; pedido do dono, 2026-11-09: "prefiro moldes de ~30x30, como o Kurama ou as Winx… numa aba nova, sem mexer nos que já estão"): os moldes que já têm no máximo SMALL_NAT contas
+   de lado (eles aparecem aqui E na aba Moldes) mais as versões reduzidas (~30) dos grandes (tools/mini30.py). A versão reduzida é um molde normal do catálogo: id "mini30-<id do original>", nome
+   "<nome> (mini)". O prefixo do id a põe SÓ nesta aba e a tira da tela inicial (contagens, novidades, busca, vitrine, ícones das categorias), então a aba Moldes e a tela inicial ficam como estavam. */
+const SMALL_NAT=34;
+const isMini=t=>String(t.id).startsWith('mini30-');
+/* A aba "Sem preto" ('s'; 2026-11-10: "também não estou com contas pretas… uma aba com os moldes pequenos e versões que não usem preto") FOI REMOVIDA no mesmo dia, a pedido do dono ("pode remover por
+   completo a aba de moldes que foram feitos sem preto, não gostei deles"): as cópias "(sem preto)" saíram do catálogo (os nomes foram para a lista de excluídos) e `isNoBlack`, `hasBlack` e o ramo 's' foram
+   apagados. Não recrie. */
+const isCopy=isMini;
+const isSmallTpl=t=>isMini(t)||Math.max(t.w,t.h)<=SMALL_NAT;
+const plateKey=t=>{if(isMini(t))return 'p';const n=platesOf(t);return n>=5?'5':String(Math.max(1,n))};
+const inPlateTab=(t,k)=>k==='p'?isSmallTpl(t):(k==='1'&&!isCopy(t));
 /* tela "Novos moldes": a galeria mostra só uma remessa (tplBatch = nº dela; null = galeria normal). A lista vem de remessas.js, gerado por tools/make_remessas.py, fora do templates.js. */
 let tplBatch=null;
 const batchIdSet=n=>new Set((((window.REMESSAS||[]).find(b=>b.n===n))||{ids:[]}).ids);
@@ -3447,9 +3460,9 @@ function renderBatchTabs(){
   const on=$('#tplPlates').querySelector('.ptab.on');if(on)$('#tplPlates').scrollLeft=Math.max(0,on.offsetLeft-$('#tplPlates').clientWidth/2+on.offsetWidth/2);
 }
 function setPlates(v){tplPlates=PLATE_TABS.includes(v)?v:'1';lsSet(PLATE_KEY,tplPlates);tplFresh=true;renderTemplates();$('#tplMain').scrollTop=0;galAnim()}
-const plateLabel=k=>k==='d'?'Projetos 3D':'Moldes';
+const plateLabel=k=>k==='d'?'Projetos 3D':k==='p'?'Pequenos':'Moldes';
 /* desenhinho das placas (1 quadrado; 2 lado a lado; 3 em fila; 4 em 2x2) */
-const plateIcon=k=>{if(k==='d')return '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/></svg>';const g={1:[1,1],2:[2,1],3:[3,1],4:[2,2],5:[3,2]}[k];if(!g)return '';return `<span class="plate-grid" style="grid-template-columns:repeat(${g[0]},6px)" aria-hidden="true">${'<i></i>'.repeat(g[0]*g[1])}</span>`};
+const plateIcon=k=>{if(k==='p')return '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g opacity=".85"><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="9.5" y="3" width="5" height="5" rx="1.2"/><rect x="16" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="9.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="16" y="9.5" width="5" height="5" rx="1.2"/><rect x="3" y="16" width="5" height="5" rx="1.2"/><rect x="9.5" y="16" width="5" height="5" rx="1.2"/><rect x="16" y="16" width="5" height="5" rx="1.2"/></g></svg>';if(k==='d')return '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/></svg>';const g={1:[1,1],2:[2,1],3:[3,1],4:[2,2],5:[3,2]}[k];if(!g)return '';return `<span class="plate-grid" style="grid-template-columns:repeat(${g[0]},6px)" aria-hidden="true">${'<i></i>'.repeat(g[0]*g[1])}</span>`};
 
 /* ---------- projetos 3D de ENCAIXE: peças planas (com dentes/fendas) montadas em 3D (aba "Projetos 3D" da galeria; dados em projetos3d.js, gerado por tools/make_3d.py) ----------
    projeto = {id,name,desc,level,pieces:[{name,qty,rows}],parts:[{piece,face,at:[X,Y,Z]}],steps}. Cada parte é UMA peça posta no espaço, em células (Y para baixo):
@@ -3584,8 +3597,8 @@ function openPiece(p,pc){
 }
 function renderPlateTabs(counts){
   const box=$('#tplPlates');
-  const keys=PLATE_TABS.filter(k=>k!=='d'||counts.d>0||tplPlates==='d');
-  box.innerHTML=keys.map(k=>{const n=counts[k]||0;const tip=k==='d'?'Projetos em 3D: várias peças planas que se montam (caixinhas, dados, cubos)':`Todos os moldes do catálogo (o foco é 1 placa de ${S.plate}×${S.plate} pinos)`;
+  const keys=PLATE_TABS.filter(k=>(k!=='d'||counts.d>0||tplPlates==='d')&&(k!=='p'||counts.p>0||tplPlates==='p'));
+  box.innerHTML=keys.map(k=>{const n=counts[k]||0;const tip=k==='d'?'Projetos em 3D: várias peças planas que se montam (caixinhas, dados, cubos)':k==='p'?'Moldes de até ~30×30 contas: os que já nasceram pequenos e as versões “(mini)” dos grandes':`Os moldes do catálogo em tamanho normal (o foco é 1 placa de ${S.plate}×${S.plate} pinos)`;
     return `<button type="button" role="tab" class="ptab${k===tplPlates?' on':''}${n?'':' off'}" data-p="${k}" aria-selected="${k===tplPlates}" title="${esc(tip)}">${plateIcon(k)}<span>${plateLabel(k)}</span><small>${fmt(n)}</small></button>`}).join('')
     +(tplPlates==='d'?'':`<label class="pt-sort" title="Ordem dos moldes dentro de cada categoria"><span>Ordenar</span><select id="tplSort" aria-label="Ordenar os moldes">${SORTS.map(([k,l])=>`<option value="${k}"${k===tplSort?' selected':''}>${l}</option>`).join('')}</select></label>`)
     +`<span class="pt-note">placa de ${S.plate}×${S.plate} pinos</span>`;
@@ -3806,15 +3819,15 @@ function renderTemplates(){
   const fresh=tplFresh;tplFresh=false;
   const cfg=loadCatCfg(),allCats=catList(cfg),cats=allCats.filter(c=>!c.hidden);
   const all=decodeTemplates(),list=all.filter(t=>!t.trashed),trash=all.filter(t=>t.trashed),q=norm(tplQuery.trim());
-  buildVerIndex(list);buildCatMinis(all);
+  buildVerIndex(verPool(list));buildCatMinis(all);      // as cópias (mini) só entram nas versões do mesmo desenho dentro da aba Pequenos
   /* catList() ordena as ~180 categorias a cada chamada: nunca dentro de um laço sobre os moldes (era ~1 s de espera por letra digitada na busca) */
   const catById=new Map(allCats.map(c=>[c.id,c])),nameOfCat=id=>(catById.get(id)||SYS_CATS[id]||{name:''}).name;
   tplById.clear();lazyReset();
   const bids=tplBatch==null?null:batchIdSet(tplBatch);                                 // tela "Novos moldes": só esta remessa, em qualquer tamanho, sem os excluídos
   if(bids)tplCat='all';
   const byText=all.filter(t=>(!bids||(bids.has(t.id)&&!t.trashed))&&(!q||norm(t.name+' '+nameOfCat(t.cat)).includes(q)));
-  // abas Moldes e Projetos 3D: as contagens respeitam a busca
-  const pcount={'1':0};byText.forEach(t=>{if(!t.trashed)pcount['1']++});
+  // abas Moldes, Pequenos e Projetos 3D: as contagens respeitam a busca
+  const pcount={'1':0,p:0};byText.forEach(t=>{if(t.trashed)return;if(!isCopy(t))pcount['1']++;if(isSmallTpl(t))pcount.p++});
   pcount.d=projMatch(q).length;
   if(tplAutoPlate){tplAutoPlate=false;if(!pcount[tplPlates]){const f=PLATE_TABS.find(k=>pcount[k]);if(f)tplPlates=f}}   // aberta por uma busca: vai para a primeira aba que tem resultado
   const byQuery=sortTpls(byText.filter(t=>bids||inPlateTab(t,tplPlates)),all);                  // aba Moldes: todos os planos (inclui os excluídos)
@@ -3835,7 +3848,7 @@ function renderTemplates(){
   if(trash.length){entries.push({sep:1});entries.push({id:'trash',name:'Excluídos',icon:'trash',n:catN('trash')})}
   if(tplCat!=='all'&&!entries.some(e=>e.id===tplCat))tplCat='all';
   const nShown=byQuery.filter(t=>!t.trashed).length;
-  $('#tplTotal').textContent=bids?`${fmt(nShown)} da remessa ${tplBatch}`:`${fmt(nShown)} de ${fmt(list.length)} moldes`;
+  $('#tplTotal').textContent=bids?`${fmt(nShown)} da remessa ${tplBatch}`:`${fmt(nShown)} de ${fmt(list.filter(t=>inPlateTab(t,tplPlates)).length)} moldes`;
   const side=$('#tplSide');
   if(blocks)side.innerHTML='';           // em blocos a barra lateral fica escondida: não se monta (eram ~180 ícones e botões à toa)
   else{
@@ -3936,7 +3949,7 @@ function iconPicker(cur){return CAT_ICONS.map(k=>`<button type="button" class="$
 function renderCats(){
   const cfg=loadCatCfg(),all=catList(cfg),vis=all.filter(c=>!c.hidden),gone=all.filter(c=>c.hidden);
   buildCatMinis();
-  const raw={};decodeTemplates().forEach(t=>{if(!t.trashed)raw[t.reqCat]=(raw[t.reqCat]||0)+1});
+  const raw={};decodeTemplates().forEach(t=>{if(!t.trashed&&!isCopy(t))raw[t.reqCat]=(raw[t.reqCat]||0)+1});
   $('#catRows').innerHTML=vis.map((c,i)=>`<div class="cr" data-id="${esc(c.id)}">
       <button type="button" class="cr-icon" title="Trocar o ícone" aria-label="Trocar o ícone de ${esc(c.name)}">${catIco(c,18,30)}</button>
       <input class="cr-name" type="text" value="${esc(c.name)}" maxlength="40" aria-label="Nome da categoria">
@@ -4318,7 +4331,7 @@ function refreshColList(){
 function openColors(){
   $('#vivSlider').value=vivid;vivNote();
   const box=$('#colList');
-  box.innerHTML=PALETTE.map((p,i)=>`<div class="colrow"><div class="sw" style="background:${p.hex}"></div><div><b>${p.code}</b>${ALIAS_OF[p.code]?` <span style="color:var(--muted)" title="Na bandeja é o mesmo creme da ${ALIAS_OF[p.code]}">(= ${ALIAS_OF[p.code]})</span>`:''}${p.est?' <span title="cor estimada de foto (do anúncio ou das bandejas de contas): pode destoar um pouco da conta de verdade" style="color:var(--muted)">~</span>':''} <span style="color:var(--muted)">${p.name}</span></div><input type="color" value="${p.hex.toLowerCase()}" data-i="${i}" aria-label="Cor ${p.code}"></div>`).join('');
+  box.innerHTML=PALETTE.map((p,i)=>`<div class="colrow"><div class="sw" style="background:${p.hex}"></div><div><b>${p.code}</b>${ALIAS_OF[p.code]?` <span style="color:var(--muted)" title="${aliasNote(p.code)}">(= ${ALIAS_OF[p.code]})</span>`:''}${p.est?' <span title="cor estimada de foto (do anúncio ou das bandejas de contas): pode destoar um pouco da conta de verdade" style="color:var(--muted)">~</span>':''} <span style="color:var(--muted)">${p.name}</span></div><input type="color" value="${p.hex.toLowerCase()}" data-i="${i}" aria-label="Cor ${p.code}"></div>`).join('');
   box.oninput=e=>{const inp=e.target.closest('input[type=color]');if(!inp)return;const i=+inp.dataset.i;overrides[PALETTE[i].code]=inp.value.toUpperCase();derivePalette();inp.parentElement.querySelector('.sw').style.background=inp.value;refreshAll();scheduleSave()};
   $('#dlgColors').showModal();
 }
@@ -4515,7 +4528,7 @@ function runImport(){
     }
   }
   if(!$('#impDither').checked)snapColors(px,empty,W,H,22);
-  let allowed=[];for(let v=1;v<=NCOL;v++)allowed.push(v);
+  let allowed=[];for(let v=1;v<=NCOL;v++)if(!ALIAS_OF[PALETTE[v-1].code])allowed.push(v);          // o H12 e a B12 não existem como contas separadas
   if($('#impStock').checked&&Object.keys(S.stock).length){const a=allowed.filter(v=>(S.stock[PALETTE[v-1].code]||0)>0);if(a.length)allowed=a}
   const nearCache=new Map();
   const nearest=(r,g,b,set)=>{
@@ -4541,6 +4554,7 @@ function runImport(){
   let used=allowed.filter(v=>tally[v]).sort((a,b)=>tally[b]-tally[a]);
   if(used.length>maxC)used=used.slice(0,maxC);
   res=quant(used.length?used:allowed,$('#impDither').checked);
+  {const h1=CODE_IDX.H1,d8=CODE_IDX.D8;for(let i=0;i<res.length;i++)if(res[i]===h1)res[i]=d8}          // o dono (2026-11-11): a H1 (conta transparente) não é bonita e a D8 se sai melhor: no lugar dela entra a D8 (a contagem de cores não aumenta)
   // corta margens vazias
   {let x0=W,x1=-1,y0=H,y1=-1;
    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(res[y*W+x]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
@@ -4848,7 +4862,7 @@ function buildHero(all,top){
   }
 }
 function renderHome(){
-  const all=decodeTemplates().filter(t=>!t.trashed),cfg=loadCatCfg(),cats=catList(cfg).filter(c=>!c.hidden);
+  const all=decodeTemplates().filter(t=>!t.trashed&&!isCopy(t)),cfg=loadCatCfg(),cats=catList(cfg).filter(c=>!c.hidden);      // as cópias (mini) ficam só na aba Pequenos da galeria
   buildCatMinis(all);
   const ncat=new Set(all.map(t=>t.cat)).size;
   const _nb=liveBatches()[0];$('#hNewsD').textContent=_nb?`Última remessa: ${fmt(_nb.count)} ${_nb.count===1?'molde':'moldes'}`:'Só o que entrou em cada remessa';
@@ -4887,7 +4901,7 @@ function renderHomeSearch(){
   $('#homeMain').hidden=on;$('#homeFound').hidden=!on;$('.home-main').classList.toggle('searching',on);
   if(!on)return;
   const cfg=loadCatCfg(),catMap=new Map(catList(cfg).map(c=>[c.id,c])),nameOf=id=>(catMap.get(id)||SYS_CATS[id]||{name:''}).name;   // um Map (catInfo reordenaria as categorias a cada molde)
-  const res=decodeTemplates().filter(t=>!t.trashed&&norm(t.name+' '+nameOf(t.cat)).includes(q));
+  const res=decodeTemplates().filter(t=>!t.trashed&&!isCopy(t)&&norm(t.name+' '+nameOf(t.cat)).includes(q));
   $('#homeFoundTitle').textContent=`${res.length} ${res.length===1?'resultado':'resultados'} para “${homeQ.trim()}”`;
   const g=$('#homeFoundGrid');g.innerHTML='';res.slice(0,36).forEach(t=>g.appendChild(homeTile(t)));
   $('#homeFoundEmpty').hidden=res.length>0;$('#hFoundAll').hidden=!res.length;
@@ -4958,7 +4972,8 @@ var HELP=[
  {id:'galeria',t:'Galeria de moldes',ic:'layout',html:`
   <h3>Galeria de moldes</h3><p class="hlead">Todos os moldes, organizados por categoria (franquia).</p>
   <h4>Abas</h4>
-  <p><b>Moldes</b> (todos os moldes do catálogo, cada um numa placa só, 50×50 pinos por padrão) e <b>Projetos 3D</b>. As setas <kbd>←</kbd> <kbd>→</kbd> trocam de aba quando ela está selecionada.</p>
+  <p><b>Moldes</b> (os moldes do catálogo, cada um numa placa só, 50×50 pinos por padrão), <b>Pequenos</b> e <b>Projetos 3D</b>. As setas <kbd>←</kbd> <kbd>→</kbd> trocam de aba quando ela está selecionada.</p>
+  <p><b>Pequenos</b> reúne os moldes de até ~30×30 contas: os que já nasceram pequenos (eles aparecem aqui e em Moldes) e as versões <b>“(mini)”</b> dos grandes, reduzidas para uns 30 de lado. A versão mini é um molde à parte: o grande continua igual na aba Moldes, e dá para abrir, ajustar, renomear, mover ou excluir uma sem mexer na outra. Em Pequenos, o selo de camadas no cartão leva ao molde grande de que a versão saiu (e de volta).</p>
   <h4>Novos moldes, por remessa</h4>
   <p>Para ver só o que acabou de entrar: <b>Novos moldes</b> na tela inicial, <b>Menu → Novos moldes, por remessa</b> ou <b>Gerenciar</b> na galeria. Cada aba é uma remessa (a mais recente vem primeiro; as antigas ficam em <b>Anteriores</b>), com moldes de qualquer tamanho, separados por categoria. Dá para abrir, renomear, mover ou excluir ali mesmo, e o <b>Voltar</b> do editor retorna à mesma remessa. Molde excluído some da lista.</p>
   <h4>Blocos ou Lista</h4>
@@ -5147,12 +5162,16 @@ window.addEventListener('keydown',e=>{
    Versões do mesmo desenho: "Nome", "Nome (grande)", "Nome (mini)", "Nome (versão 2)"… — comparar lado a lado e apagar as que não quiser
    ===================================================================== */
 var VER_RE=/\s*\((?:grande|mini|pequeno|1 placa|120 cores|vers[aã]o \d+|vers[aã]o anterior)\)\s*$/i, verIndex=null, verCur=null;
+/* quais moldes entram na conta das versões em cada aba: Moldes sem as cópias, Pequenos com tudo (assim o selo de camadas compara o molde grande e o mini) */
+function verKeep(t,tab){return tab==='p'||!isCopy(t)}
+function verPool(list){const tab=tplBatch==null?tplPlates:'1';return list.filter(t=>verKeep(t,tab))}
 function baseName(n){let s=String(n).trim(),p;do{p=s;s=s.replace(VER_RE,'').trim();s=s.replace(/,\s*vers[aã]o (?:\d+|anterior)\)$/i,')')}while(s!==p);return norm(s)}
 function buildVerIndex(list){const m=new Map();list.forEach(t=>{if(t.trashed)return;const k=baseName(t.name);if(!m.has(k))m.set(k,[]);m.get(k).push(t)});verIndex=m}
 function versionsOf(t){if(!verIndex||t.trashed)return null;const a=verIndex.get(baseName(t.name));return a&&a.length>1?a:null}
 function openVersions(t){verCur=t;renderVersions();if(!$('#dlgVersions').open)$('#dlgVersions').showModal()}
 function renderVersions(){
-  const all=decodeTemplates();buildVerIndex(all);
+  const tab=$('#dlgTemplates').open&&tplBatch==null?tplPlates:'1';              // as cópias (mini) só entram na janela quando ela foi aberta pela aba delas
+  const all=decodeTemplates().filter(t=>verKeep(t,tab));buildVerIndex(all);
   const vs=(verIndex.get(baseName(verCur.name))||[]).slice().sort((a,b)=>a.beads-b.beads);
   if(!vs.length){$('#dlgVersions').close();return}
   const short=vs.slice().sort((a,b)=>a.name.length-b.name.length)[0].name;
@@ -5178,7 +5197,12 @@ function renderVersions(){
 var SORTS=[['cat','Ordem do catálogo'],['my','Minha ordem'],['new','Mais novos primeiro'],['az','A–Z'],['small','Menos contas'],['big','Mais contas']];
 var tplSort=(()=>{const v=lsGet('beadstudio.tplsort','cat');return SORTS.some(s=>s[0]===v)?v:'cat'})();
 function sortTpls(arr,all){
-  if(!tplSort||tplSort==='cat')return arr;
+  if(!tplSort||tplSort==='cat'){
+    if(tplPlates!=='p'||tplBatch!=null)return arr;
+    /* aba Pequenos na ordem do catálogo: a cópia (mini) fica logo depois do molde de que saiu (no arquivo as cópias vêm no fim) */
+    const ix=new Map(all.map((t,i)=>[t.id,i])),k=t=>{if(!isCopy(t))return ix.get(t.id);const r=t.id.replace(/^mini30-/,'');return (ix.has(r)?ix.get(r):ix.get(t.id))+.5};
+    return arr.slice().sort((x,y)=>k(x)-k(y));
+  }
   const idx=new Map(all.map((t,i)=>[t.id,i])),a=arr.slice();
   if(tplSort==='my'){const k=myOrderKey(idx);return a.map(t=>[k(t),t]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
   if(tplSort==='az')a.sort((x,y)=>catCollator.compare(x.name,y.name));
@@ -5400,7 +5424,8 @@ var CAT_MINI_PICK={
  'wistoria':['Elfaria (Wistoria, chibi)','h'],'shokugeki-no-soma':['Soma Yukihira (Shokugeki no Soma, chibi, toalha)','h'],'ao-no-exorcist':['Rin Okumura (Ao no Exorcist, chibi)','h'],
  'zero-no-tsukaima':['Louise (Zero no Tsukaima, chibi)','h'],'miss-kobayashis-dragon-maid':["Kanna Kamui (Miss Kobayashi's Dragon Maid, chibi)",'h'],'shangri-la-frontier':['Sunraku (Shangri-La Frontier, chibi)','h'],
  'record-of-ragnarok':['Adão (Record of Ragnarok, chibi)','h'],'fate-grand-order':['Shuten-dōji (Fate/Grand Order, chibi)','h'],
- 'toy-story':['Woody (Toy Story, pixel)','h'],'transformers':['Optimus Prime (Transformers, pixel)','h'],'godzilla':['Godzilla (chibi, sopro atômico rosa)','h'],'dororo':['Hyakkimaru (Dororo, chibi)','h'],'zatch-bell':['Zatch Bell (Zatch Bell!, chibi)','h']
+ 'toy-story':['Woody (Toy Story, pixel)','h'],'transformers':['Optimus Prime (Transformers, pixel)','h'],'godzilla':['Godzilla (chibi, sopro atômico rosa)','h'],'dororo':['Hyakkimaru (Dororo, chibi)','h'],'zatch-bell':['Zatch Bell (Zatch Bell!, chibi)','h'],
+ 'supernatural':['Símbolo anti-possessão (Supernatural, gráfico)','f'],'monster-high':['Draculaura (Monster High, chibi, gráfico)','h'],'snoopy':['Snoopy (gráfico)','f']
 };
 var catMiniPick={};
 function autoMini(ts){
@@ -5410,7 +5435,7 @@ function autoMini(ts){
 }
 function buildCatMinis(all){
   const cfg=loadCatCfg(),minis=cfg.minis||{},byCat={};
-  (all||decodeTemplates()).forEach(t=>{if(!t.trashed)(byCat[t.cat]=byCat[t.cat]||[]).push(t)});
+  (all||decodeTemplates()).forEach(t=>{if(!t.trashed&&!isCopy(t))(byCat[t.cat]=byCat[t.cat]||[]).push(t)});
   catMiniPick={};
   Object.keys(byCat).forEach(cat=>{
     if(cat==='other'||cat==='mine'||cat==='trash'||minis[cat]==='icon')return;
@@ -5452,7 +5477,7 @@ function catIco(c,glyph,px){
   return `<canvas class="cmini" data-mk="${esc(key)}" width="${bw}" height="${bw}" style="--s:${px}px" aria-hidden="true"></canvas>`;
 }
 function miniOptions(c){
-  const cfg=loadCatCfg(),cur=(cfg.minis||{})[c.id]||'',ts=decodeTemplates().filter(t=>!t.trashed&&t.cat===c.id).sort((a,b)=>catCollator.compare(a.name,b.name));
+  const cfg=loadCatCfg(),cur=(cfg.minis||{})[c.id]||'',ts=decodeTemplates().filter(t=>!t.trashed&&!isCopy(t)&&t.cat===c.id).sort((a,b)=>catCollator.compare(a.name,b.name));
   const p=CAT_MINI_PICK[c.id],auto=(p&&ts.find(t=>(t.origName||t.name)===p[0]))||autoMini(ts);
   return `<option value="">Automática${auto?` (${esc(auto.name)})`:''}</option>`+ts.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.name)}</option>`).join('')+`<option value="icon"${cur==='icon'?' selected':''}>Sem miniatura (usar o desenho simples)</option>`;
 }

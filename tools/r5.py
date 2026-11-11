@@ -209,6 +209,9 @@ def _de2000(l1, L2):
     return np.sqrt((dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2 + Rt * (dCp / Sc) * (dHp / Sh))
 
 _near_cache = {}
+# 2026-11-11, pedido do dono: "quero que mude os casos onde são usadas a cor H1 por D8" (o H1, a conta transparente, não é bonito e a D8 se sai melhor): nas conversões NOVAS onde o vizinho mais
+# próximo seria o H1, entra a D8. (As conversões antigas, rN_exfinal de antes dessa data, deixam de reproduzir o catálogo nas contas H1: o catálogo já foi trocado por tools/alias_apply.py --de H1 --para D8.)
+_REDIRECT_LET = {_A_LET[[c['code'] for c in _A_COL].index('H1')]: _A_LET[[c['code'] for c in _A_COL].index('D8')]}
 _A_DARKOK = np.array([c['code'] in ('H7', 'H5', 'G8', 'B15', 'B11', 'H6', 'M12', 'G17', 'F7', 'F10', 'F11', 'C9', 'D15', 'D3', 'C16', 'B12', 'D14', 'D21', 'B17') or T.rgb2lab(np.array([int(c['hex'][i:i + 2], 16) for i in (1, 3, 5)], float))[0] < 38 for c in _A_COL])
 # pele: cores claras/médias de matiz quente e pouca saturação (pele de personagem, creme) só viram os tons de pele da paleta —
 # senão o ΔE2000 manda "pele" amarelada para A1/H12/M5 (cinza-oliva) e pele escura para M9/G14 (a reclamação do usuário em 2026-10-27)
@@ -259,7 +262,7 @@ def near120(rgb, allowed=None, dark=False, skin=None):
     if allowed: d = np.where(np.array([c in allowed for c in _A_LET]), d, 1e9)
     if dark:        # contorno: só cores escuras (L < 38 ou a lista de escuras) e o preto H7 ganha 6 de vantagem
         d = np.where(_A_DARKOK, d, 1e9); d = d - 6.0 * np.array([c == 'k' for c in _A_LET])
-    out = _A_LET[int(np.argmin(d))]; _near_cache[k] = out; return out
+    out = _A_LET[int(np.argmin(d))]; out = _REDIRECT_LET.get(out, out); _near_cache[k] = out; return out
 
 
 # ---------- anti-ruído (JPEG): célula isolada que só difere "um pouco" da vizinhança assume a cor da vizinhança ----------

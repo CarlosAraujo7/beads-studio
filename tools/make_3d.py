@@ -260,6 +260,14 @@ for _c in cubes():
     _c.pop('_shell', None); PROJECTS.append(_c)
 
 
+# 2026-11-11, pedido do dono: "quero que mude os casos onde são usadas a cor H1 por D8" (o H1, a conta transparente, não é bonito): vale também para os projetos 3D (só a Abelha do Minecraft usava, 22 contas das asas)
+import palette as _PAL
+_LET = {c['code']: c['letter'] for c in _PAL.ALL}
+for _p in PROJECTS:
+    for _pc in _p['pieces']:
+        _pc['rows'] = [r.replace(_LET['H1'], _LET['D8']) for r in _pc['rows']]
+
+
 if __name__ == '__main__':
     for p in PROJECTS:
         pieces_ok(p)

@@ -62,6 +62,8 @@ CATEGORIES = [
     ('fate-grand-order', 'Fate/Grand Order', A),
     # --- remessa 31
     ('toy-story', 'Toy Story', T), ('transformers', 'Transformers', T), ('godzilla', 'Godzilla', C), ('dororo', 'Dororo', A), ('zatch-bell', 'Zatch Bell!', A),
+    # --- remessa 33
+    ('supernatural', 'Supernatural', C), ('monster-high', 'Monster High', T), ('snoopy', 'Snoopy', T),
     # --- temas específicos
     ('egito-antigo', 'Egito Antigo', S), ('religiao', 'Religião', S), ('gato-da-sorte', 'Gato da sorte', 'cAnimals'),
     ('earrings', 'Brincos', 'cEarrings'),

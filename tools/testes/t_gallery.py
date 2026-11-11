@@ -52,9 +52,11 @@ async def main():
         r = json.loads(await b.js("JSON.stringify({sel:document.querySelectorAll('.tcard.sel').length,txt:document.getElementById('tbCount').textContent})"))
         check('selecionar vários marca os cartões', r['sel'] == 2 and '2' in r['txt'], str(r))
         await b.js("document.getElementById('tplSelect').click()", 0.3)
-        # --- abas: Moldes e Projetos 3D (as de 2 e 4 placas saíram em 2026-11-04, pedido do dono)
+        # --- abas: Moldes, Pequenos e Projetos 3D (as de 2 e 4 placas saíram em 2026-11-04 e a Sem preto em 2026-11-10, pedidos do dono; Pequenos entrou em 2026-11-09 e só aparece se o catálogo tiver
+        #     as cópias mini30-, tools/mini30.py: sem elas a galeria volta a ter só Moldes e Projetos 3D)
         tabs = json.loads(await b.js("JSON.stringify([...document.querySelectorAll('#tplPlates .ptab')].map(x=>x.dataset.p))"))
-        check('galeria só com as abas Moldes e Projetos 3D', tabs == ['1', 'd'], str(tabs))
+        temCopias = await b.js("window.TEMPLATES.some(t=>t.id.startsWith('mini30-'))")
+        check('galeria com as abas Moldes, Pequenos e Projetos 3D', tabs == (['1', 'p', 'd'] if temCopias else ['1', 'd']), str(tabs))
         for k in ('d', '1'):
             await b.js("tplView='blocks';setPlates('%s')" % k, 0.8)
             n = await b.js("document.querySelectorAll('.cblock').length+document.querySelectorAll('#tplProjects .pcard, #tplProjects .tcard, #tplProjects button').length")
