@@ -43,6 +43,7 @@ def check_box(p):
     """projeto-caixa ('box': {'dims': [W,H,D], 'skip': [peças fora da caixa, ex.: asas]}): as partes têm que cobrir a casca W×H×D EXATAMENTE uma vez"""
     from boxsolve import rotate, shell
     W, H, D = p['box']['dims']; S = shell(W, H, D); seen = {}; extras = 0
+    if p['box'].get('open_top'): S = {c for c in S if not (c[1] == 0 and 0 < c[0] < W - 1 and 0 < c[2] < D - 1)}          # caixa SEM TAMPA (remessa 3D 4): a casca sem o miolo da camada de cima
     for pt in p['parts']:
         if pt['piece'] in p['box'].get('skip', []): continue
         rows = rotate(p['pieces'][pt['piece']]['rows'], pt.get('rot', 0))
@@ -57,7 +58,7 @@ def check_box(p):
                 seen[c] = p['pieces'][pt['piece']]['name']
     miss = S - set(seen)
     assert not miss, (p['id'], 'faltam', len(miss), sorted(miss)[:6])
-    print(f"  caixa {W}×{H}×{D}: casca de {len(S)} contas coberta exatamente uma vez" + (f" (+{extras} contas fora da caixa: orelhas etc.)" if extras else ''))
+    print(f"  caixa {W}×{H}×{D}{' aberta' if p['box'].get('open_top') else ''}: casca de {len(S)} contas coberta exatamente uma vez" + (f" (+{extras} contas fora da caixa: orelhas etc.)" if extras else ''))
 
 
 def pieces_ok(p):
@@ -253,6 +254,10 @@ PROJECTS += R3D2
 # remessa 3D 3: Minion (gráfico VitrumUP)
 from r3d3_projects import R3D3
 PROJECTS += R3D3
+
+# remessa 3D 4: 10 caixas abertas da MEI DIY (Sanrio), lidas dos gráficos Mard(1752) por tools/r3d4_read.py
+from r3d4_projects import R3D4
+PROJECTS += R3D4
 
 # cubos GERADOS a partir de moldes do catálogo (tools/cube3d.py + tools/make_cubes.py): mesma junta de dentes alternados dos cubos lidos das fotos
 from make_cubes import cubes

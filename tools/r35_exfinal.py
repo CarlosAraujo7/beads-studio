@@ -1,0 +1,201 @@
+"""Remessa 35 (36 imagens, 2026-11-13). Rode com a paleta de 120 cores:
+   BEADPAL=120 python tools/r35_exfinal.py --idx 0-17 [--H 330]      folhas fonte | molde dos índices (tools/out/r35_a_b_N.png), sem gravar nada
+   BEADPAL=120 python tools/r35_exfinal.py --all [--H 330]           converte TODOS, confere o que sai e grava data/final37_120.json (nomes únicos contra backups/pre-r35.js)
+Tudo é gráfico de contas / padrão próprio para hama beads (captura de app, Pinterest @darcyshamabeadpatterns com régua, magicolorage, folhas de personagens com legenda, ponto-cruz Mard): cópia 100% FIEL,
+conta por conta, NO TAMANHO ORIGINAL. REGRA NOVA DELE (2026-11-13): "todos que vão mandar já são próprios para hama beads, então pode seguir fielmente os tamanhos, caso algum não seja próprio pra
+tamanho de 1 placa, pode fazer ele mesmo assim com a quantidade de placas necessárias e especificar". Por isso NADA é reduzido (sem fit50): o que passa de 50 de lado entra com o 4º item {"plates": N}
+no JSON (o add_templates.py não reduz) e o relatório lista as placas. tools/g33.py acha a grade, o fundo e a figura; aqui ficam o nome, a categoria e os parâmetros de cada imagem."""
+import os, sys, json, glob
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+os.environ.setdefault('BEADPAL', '120')
+import r28_exfinal as X
+from r28_exfinal import r5, r6, O, np, R, F, OUT, lg, pieces, holes
+F[:] = sorted(glob.glob(os.path.join(os.path.dirname(HERE), 'remessas', 'remessa 35', '*.*')))          # F é a mesma lista de r6.FILES e R.F
+import g33
+import loose
+import tplfile
+from palette import sfx
+
+
+def fin(rows):
+    """fecha o molde NO TAMANHO ORIGINAL: sem bordas vazias e sem contas soltas (regra 0); NÃO reduz para 1 placa (regra dele de 2026-11-13)"""
+    rows = O.trim(rows)
+    if loose.loose_count(rows): rows = loose.fix_loose(rows)
+    return O.trim(rows)
+
+
+def plates_of(rows):
+    return -(-max(len(x) for x in rows) // 50) * -(-len(rows) // 50)
+
+
+# ----------------------------------------------------------------------------- o que cada imagem é
+# NAMES[idx] = (nome, série/categoria); K[idx] = parâmetros de g33.A; SKIP[idx] = motivo; SHEET[idx] = ([(nome, série), ...] na ordem de leitura, parâmetros de g33.figures)
+NAMES = {}
+K = {}
+SKIP = {}
+SHEET = {}
+PER = {}
+SHEETB = {}          # folhas com as caixas (em pixels) escritas à mão: SHEETB[idx] = [(nome, série, (x0, y0, x1, y1), parâmetros de g33.A), ...]
+POST = {}            # nome -> função rows -> rows aplicada depois de g33.A (tirar régua, retocar à mão o que a conferência pedir)
+
+LAST = {}          # dimensões brutas da última conversão: o relatório confere com o cabeçalho impresso, quando há
+CUR = ['']         # nome do molde em conversão (para as mensagens do OCR)
+
+
+def A(idx, post=None, legend=None, chips=None, fixc=None, force=None, grid=None, ocr=True, chips_first=False, capkw=None, **kw):
+    """g33.A (cor dominante de cada célula) ou, com `legend` ('COD:n …', a legenda impressa no gráfico), a leitura por OCR + húngaro de r35_graf.cap_graph, que fecha EXATAMENTE as contagens da legenda;
+    `force` = {código do gráfico: código do kit} (H1 do gráfico, a conta transparente, é sempre D8); `grid` = a grade das contas dada à mão (dict px, py, ox, oy, W, H na imagem INTEIRA) quando o g33 não a acha"""
+    kw.setdefault('lab_tol', 'auto')          # fusão de tons por densidade, só quando a fonte é ruidosa (JPEG, imagem esticada); fonte limpa não muda
+    def f():
+        r5.SKIN_ON = False
+        if legend:
+            import r35_graf as GF
+            if grid is None:
+                gk = {k: v for k, v in kw.items() if k not in ('box', 'lab_tol')}
+                g = GF.graph_grid(idx, kw.get('box'), **gk)
+            else: g = grid
+            ch = chips(idx) if callable(chips) else chips          # chips pode ser uma função (imagem -> {código: RGB}) que lê as fichas da legenda
+            raw = GF.cap_graph(idx, g, legend, name=CUR[0], chips=ch, fix=fixc, force=dict({'H1': 'D8'}, **(force or {})), ocr=ocr, chips_first=chips_first, **(capkw or {}))
+        else:
+            raw = g33.A(idx, **kw)
+        if post: raw = post(raw)
+        LAST['raw'] = (len(raw[0]), len(raw)); LAST['n'] = sum(c != '.' for r in raw for c in r)
+        return fin(raw)
+    return f
+
+
+_FIG = {}
+_TILES = {}
+
+
+def T(idx, k, tkw=None, post=None, **kw):
+    """o k-ésimo ladrilho de uma folha: caixa achada por g33.figures (parâmetros tkw), convertido pela PRÓPRIA grade da caixa (g33.A com box=); kw vai para g33.A"""
+    def f():
+        r5.SKIN_ON = False
+        key = (idx, repr(sorted((tkw or {}).items())))
+        if key not in _TILES: _TILES[key] = g33.tile_boxes(idx, **(tkw or {}))
+        raw = g33.A(idx, box=_TILES[key][k], **kw)
+        if post: raw = post(raw)
+        LAST['raw'] = (len(raw[0]), len(raw)); LAST['n'] = sum(c != '.' for r in raw for c in r)
+        return fin(raw)
+    return f
+
+
+def S(idx, k, **kw):
+    """a k-ésima figura de uma folha (g33.figures, em ordem de leitura)"""
+    kw.setdefault('lab_tol', 'auto')
+    def f():
+        r5.SKIN_ON = False
+        key = (idx, repr(sorted(kw.items())))
+        if key not in _FIG: _FIG[key] = g33.figures(idx, **kw)
+        raw = _FIG[key][k]
+        LAST['raw'] = (len(raw[0]), len(raw)); LAST['n'] = sum(c != '.' for r in raw for c in r)
+        return fin(raw)
+    return f
+
+
+def build():
+    cfg = []
+    for idx in range(len(F)):
+        if idx in SHEETB:
+            for n, sr, bx, kw in SHEETB[idx]:
+                cfg.append((n, sr, idx, A(idx, box=bx, **dict(kw, **PER.get(n, {}))), 'folha')); BOX[n] = bx
+            continue
+        if idx in SKIP: continue
+        if idx in SHEET:
+            nomes, kw = SHEET[idx][:2]
+            ak = SHEET[idx][2] if len(SHEET[idx]) > 2 else None          # 3º item: parâmetros de g33.A por ladrilho (modo ladrilhos)
+            for k, (n, s) in enumerate(nomes):
+                if not n: continue
+                if ak is not None: cfg.append((n, s, idx, T(idx, k, kw, **(ak.get(k, ak.get('all', {})) if isinstance(ak, dict) else {})), 'folha'))
+                else: cfg.append((n, s, idx, S(idx, k, **kw), 'folha'))
+            continue
+        n, s = NAMES.get(idx, (f'R35 imagem {idx}', 'Genéricos'))
+        cfg.append((n, s, idx, A(idx, **K.get(idx, {})), 'graf'))
+    return cfg
+
+
+exec(open(os.path.join(HERE, 'r35_table.py'), encoding='utf-8').read())          # a tabela (NAMES, K, SKIP, SHEET): arquivo à parte, fácil de editar
+
+
+BOX = {}          # nome -> caixa de origem (para a folha de conferência mostrar só o recorte)
+RAW = {}          # nome -> (largura, altura) bruta
+NRAW = {}         # nome -> nº de contas
+IDX = {}          # nome -> índice da imagem de origem
+
+
+def run(cfg, sel=None):
+    one = []; sheet = []
+    for n, g, idx, fn, grp in cfg:
+        if sel is not None and idx not in sel: continue
+        try:
+            LAST.clear(); CUR[0] = n; r = fn(); one.append((n, g, r)); RAW[n] = LAST.get('raw', (len(r[0]), len(r))); NRAW[n] = LAST.get('n'); IDX[n] = idx
+            sheet.append((f'{idx}: {n} {len(r[0])}x{len(r)} ({plates_of(r)} placa{"s" if plates_of(r) > 1 else ""})', R.source_img(idx, BOX.get(n)), r))
+        except Exception as e:
+            import traceback; traceback.print_exc(); print('ERRO', idx, n, repr(e))
+    return one, sheet
+
+
+def uniq(items):
+    base = os.path.join(HERE, 'backups', 'pre-r35.js')          # = o templates.js de ANTES de a remessa 35 entrar (contra o atual, os próprios moldes da remessa já existem e todos virariam "versão 2")
+    d = tplfile.parse(base if os.path.exists(base) else os.path.join(os.path.dirname(HERE), 'templates.js'))
+    taken = {t['name'] for t in d['items']} | set(d.get('removed') or [])
+    out = []; seen = set()
+    for it in items:
+        n = it[0]; k = 2
+        while n in taken or n in seen:
+            n = (it[0][:-1] + f', versão {k})') if it[0].endswith(')') else (it[0] + f' (versão {k})'); k += 1
+        if n != it[0]: print(f'  nome ajustado: {it[0]} -> {n}')
+        seen.add(n); out.append([n] + list(it[1:]))
+    return out
+
+
+def fig_preview(idx, kw):
+    """as figuras que g33.figures acha na imagem idx (parâmetros kw), numeradas na ordem de leitura: tools/out/r35_fig_IDX.png"""
+    info = {}
+    figs = g33.figures(idx, info=info, **kw)
+    items = [(f'{k}: {len(r[0])}x{len(r)}', None, r) for k, r in enumerate(figs)]
+    R.pairsheet([(f'{idx}: {len(figs)} figuras', R.source_img(idx), [''.join('.' for _ in range(4))] * 4)] + items, os.path.join(OUT, f'r35_fig_{idx}.png'), H=170, W=1900)
+    print(idx, len(figs), 'figuras; caixas (x, y, w, h em células):', info.get('boxes'))
+
+
+if __name__ == '__main__':
+    if '--fig' in sys.argv:
+        i = sys.argv.index('--fig'); idx = int(sys.argv[i + 1]); kw = {}
+        for a in sys.argv[i + 2:]:
+            if '=' in a:
+                k, v = a.split('=', 1); kw[k] = eval(v)
+        fig_preview(idx, kw); sys.exit()
+    cfg = build()
+    HH = int(sys.argv[sys.argv.index('--H') + 1]) if '--H' in sys.argv else 330
+    if '--idx' in sys.argv:
+        a = sys.argv[sys.argv.index('--idx') + 1]
+        sel = set()
+        for part in a.split(','):
+            lo, hi = (int(v) for v in part.split('-')) if '-' in part else (int(part), int(part))
+            sel |= set(range(lo, hi + 1))
+        lo, hi = min(sel), max(sel)
+        if ',' in a: lo = hi = 'sel'
+        one, sheet = run(cfg, sel)
+        per = 10 if HH <= 260 else 6 if HH <= 340 else 3
+        for k in range(0, len(sheet), per):
+            R.pairsheet(sheet[k:k + per], os.path.join(OUT, f'r35_{lo}_{hi}_{k // per}.png'), H=HH)
+        print(len(one), 'moldes; folhas', (len(sheet) + per - 1) // per)
+        for n, g, r in one: print('  %-70s %dx%d  %d placa(s)  %d contas' % (n[:70], len(r[0]), len(r), plates_of(r), sum(c != '.' for row in r for c in row)))
+        if '--dump' in sys.argv:
+            dp = sys.argv[sys.argv.index('--dump') + 1]
+            json.dump([[n, g, r, RAW[n]] for n, g, r in one], open(dp, 'w', encoding='utf-8'), ensure_ascii=False)
+    elif '--all' in sys.argv:
+        one, sheet = run(cfg)
+        multi = [(n, (len(r[0]), len(r)), plates_of(r)) for n, g, r in one if plates_of(r) > 1]
+        print(len(one), 'moldes (tamanho ORIGINAL, nada reduzido); de mais de 1 placa:')
+        for m in multi: print('  ', m)
+        items = uniq(one)
+        out = []
+        for it in items:
+            r = it[2]; p = plates_of(r)
+            out.append(it + [{'plates': p}] if p > 1 else it)
+        json.dump([[n0, IDX[n0], list(RAW[n0]), NRAW[n0], g0, [len(r0[0]), len(r0)]] for (n0, g0, r0) in one], open(os.path.join(OUT, 'r35_all_dump.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+        pth = os.path.join(HERE, 'data', 'final37' + sfx() + '.json')
+        json.dump(out, open(pth, 'w', encoding='utf-8'), ensure_ascii=False)
+        print('gravado', pth)

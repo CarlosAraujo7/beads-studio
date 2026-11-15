@@ -1517,7 +1517,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid var(--l
   <div class="subpop-f"><span>As cores da tela são estimadas de foto: confira na conta de verdade.</span><button class="btn sm" id="subOther" type="button">Outra cor…</button></div>
 </div>
 
-<script>(function(){var b='20261111c',v=b;try{var s=JSON.parse(localStorage.getItem('beadstudio.tplv')||'null');if(s&&s.base===b)v=b+'-'+s.t}catch(e){}window.TPL_BASE_V=b;document.write('<script src="templates.js?v='+v+'"><\/script><script src="projetos3d.js?v='+b+'"><\/script><script src="remessas.js?v='+b+'"><\/script>')})();</script>
+<script>(function(){var b='20261114d',v=b;try{var s=JSON.parse(localStorage.getItem('beadstudio.tplv')||'null');if(s&&s.base===b)v=b+'-'+s.t}catch(e){}window.TPL_BASE_V=b;document.write('<script src="templates.js?v='+v+'"><\/script><script src="projetos3d.js?v='+b+'"><\/script><script src="remessas.js?v='+b+'"><\/script>')})();</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1650,10 +1650,14 @@ const DEFAULT_PALETTE = [
 ];
 /* cores novas cujo hex foi ESTIMADO da foto do anúncio (marcadas com ~ em Ajustar cores) */
 const VIVID_DEFAULT = 70;   /* vivacidade padrão (%): o 3º valor de cada cor já vem com ela; o 4º é a medida crua da foto (100%) */
-/* contas que na prática são OUTRA (o H12 é o mesmo creme da A1): não aparecem para escolher e nunca são destino de troca de cores; os moldes antigos que tinham H12 já foram trocados */
+/* contas que na prática são OUTRA (o H12 é o mesmo creme da A1; a B12 não existe e vale a B8): o H12 volta a aparecer para escolher (2026-11-13), a B12 não; nenhuma das duas é escolhida por conversão nem por 'Refazer as cores'; os moldes antigos que tinham H12 já foram trocados */
 const ALIAS_OF = {"B12": "B8", "H12": "A1"};
 const EST_CODES = new Set(["B3", "C3", "D9", "E2", "G1", "A4", "B5", "C5", "D6", "E4", "G5", "A6", "B8", "C8", "D7", "F5", "G7", "A7", "A1", "A3", "A5", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "B1", "B2", "B4", "B6", "B7", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18", "B19", "B20", "C1", "C2", "C4", "C6", "C7", "C9", "C10", "C11", "C13", "C14", "C15", "C16", "C17", "D1", "D2", "D3", "D5", "D8", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D20", "D21", "E1", "E3", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "G2", "G3", "G6", "G8", "G9", "G13", "G14", "G17", "H6", "H12", "M5", "M6", "M9", "M12"]);
 /*PAL-END*/
+/* das contas "iguais" (ALIAS_OF): a B12 não existe e some dos menus de escolha; o H12 existe na cartela (na bandeja é o mesmo creme da A1) e VOLTA a aparecer para escolher, com a nota "= A1"
+   (o dono, 2026-11-13: "Sim, voltar o H12"). O importador de imagem e o "Refazer as cores" continuam sem escolher nenhuma das duas. */
+const PICK_ALIAS=['H12'];
+const noPick=code=>!!ALIAS_OF[code]&&!PICK_ALIAS.includes(code);
 /* paleta ANTERIOR (estimada da foto do anúncio e da tabela impressa), guardada só para o botão "Voltar às cores antigas" em Ajustar cores (2026-11-02): fora do bloco PAL, que o sync_palette_to_app.py regrava */
 const LEGACY_HEX = {"B3":"#7FC79C","C3":"#C3E5F3","D9":"#C8C4E4","E2":"#F1C4D1","G1":"#E4C7B5","A4":"#EBC22F","B5":"#5FA66E","C5":"#55BEDB","D6":"#A89BC6","E4":"#EA9BB8","G5":"#D99479","A6":"#E9A23B","B8":"#3F8761","C8":"#6B98D3","D7":"#75609A","F5":"#BD3A4B","G7":"#8F5E50","A7":"#EC8546","H1":"#E4E7EA","H2":"#FFFFFF","H3":"#B5B8BE","H4":"#8A8D93","H5":"#5F6065","H7":"#2E2E32","A1":"#E3D893","A3":"#DFCF6B","A5":"#E5C241","A8":"#CFAC46","A9":"#E59E66","A10":"#F6AA65","A11":"#FAD177","A12":"#EBB289","A13":"#FCCC6B","A14":"#F8917B","A15":"#D5C83B","B1":"#B6BB48","B2":"#68AC44","B4":"#5EA73D","B6":"#71B8A9","B7":"#38796D","B10":"#76B8AC","B11":"#2E2B1F","B12":"#1F493D","B13":"#BBDC7C","B14":"#7CAB43","B15":"#171F1E","B16":"#C3E590","B17":"#51672E","B18":"#BDC04F","B19":"#4C8C7E","B20":"#E0FFDF","C1":"#C7E3C6","C2":"#B0EEED","C4":"#89C3E7","C6":"#82AACE","C7":"#6683B6","C9":"#44498F","C10":"#78C2D8","C11":"#5CA6B3","C13":"#DAF9FF","C14":"#C5D7D6","C15":"#4F9CA8","C16":"#3E5073","C17":"#69AFC1","D1":"#90A6D4","D2":"#7C93B9","D3":"#434990","D5":"#BD86B3","D8":"#E6E9ED","D11":"#B8CBE5","D12":"#C69EC6","D13":"#AD6598","D14":"#70487A","D15":"#443F73","D16":"#F0F7FC","D17":"#9AAFCD","D18":"#957AAF","D19":"#DDDADC","D20":"#966BA7","D21":"#805289","E1":"#FCD0C0","E3":"#FBA6B5","E5":"#C7577A","E6":"#FF8095","E7":"#903C59","E8":"#FFF4F1","E9":"#EF9ABD","E10":"#D96488","E11":"#FFDFD1","E12":"#FFBED3","E13":"#974969","E14":"#FFE0D6","E15":"#F6D7D1","F1":"#FEC5BA","F2":"#F78578","F3":"#E87D6C","F4":"#D9624B","F6":"#A26553","F7":"#4F2628","F8":"#84332B","F9":"#EF9194","F10":"#693A2C","F11":"#5D3C34","F12":"#F78076","F13":"#B84E3D","F14":"#FEB5B5","G2":"#F1BC9D","G3":"#E2AE8E","G6":"#B26E47","G8":"#2B211E","G9":"#DAA671","G13":"#8C5944","G14":"#8A725F","G17":"#605A53","H6":"#494B49","H12":"#D9D1B0","M5":"#BAB194","M6":"#A4997D","M9":"#A99A82","M12":"#4C443E"};
 const PALETTE = DEFAULT_PALETTE.map(([code,name,hex])=>({code,name,hex,est:EST_CODES.has(code)}));
@@ -2358,15 +2362,15 @@ function colorFamily(p){
 }
 const FAMILY_NAMES=['Neutros (branco, cinzas, preto)','Marrons e beges','Amarelos e laranjas','Vermelhos e rosas','Roxos e lilases','Azuis','Verdes e verde-água'];
 function mkHex(i,keepOpen){
-  const p=PALETTE[i-1],b=document.createElement('button');b.className='hexbtn';b.dataset.i=i;b.title=`${p.code} · ${p.name}${p.est?' (cor estimada)':''}`;
+  const p=PALETTE[i-1],b=document.createElement('button');b.className='hexbtn';b.dataset.i=i;b.title=`${p.code} · ${p.name}${p.est?' (cor estimada)':''}${ALIAS_OF[p.code]?' — mesma conta da '+ALIAS_OF[p.code]:''}`;
   b.innerHTML='<span class="hexfill"></span>';b.firstChild.textContent=p.code;
   b.addEventListener('click',()=>{selectColor(i);if(!keepOpen)closePalPop()});return b;
 }
-$('#palMore .palcount').textContent=NCOL-Object.keys(ALIAS_OF).length;
+$('#palMore .palcount').textContent=NCOL-Object.keys(ALIAS_OF).filter(noPick).length;
 function buildPalette(){
   const body=$('#palBody');body.innerHTML='';
   const groups=FAMILY_NAMES.map(()=>[]);
-  PALETTE.forEach((p,i)=>{if(!ALIAS_OF[p.code])groups[colorFamily(p)].push(i+1)});          // o H12 (= A1) não aparece para escolher
+  PALETTE.forEach((p,i)=>{if(!noPick(p.code))groups[colorFamily(p)].push(i+1)});          // a B12 (não existe) não aparece; o H12 (= A1) aparece, com a nota na dica
   groups.forEach((list,gi)=>{
     if(!list.length)return;
     list.sort((a,b)=>PALETTE[b-1].lab[0]-PALETTE[a-1].lab[0]);
@@ -2501,7 +2505,7 @@ function confAlert(vs,multi){      // aviso da Montar: as cores parecidas que ai
 }
 function similarTo(v,max){                                          // as cores do kit mais parecidas com a v (v = índice 1..120); sempre devolve pelo menos 4
   const base=PALETTE[v-1].lab;
-  const all=PALETTE.map((p,i)=>({v:i+1,d:de00(base,p.lab)})).filter(x=>x.v!==v&&!ALIAS_OF[PALETTE[x.v-1].code]).sort((a,b)=>a.d-b.d);
+  const all=PALETTE.map((p,i)=>({v:i+1,d:de00(base,p.lab)})).filter(x=>x.v!==v&&!noPick(PALETTE[x.v-1].code)).sort((a,b)=>a.d-b.d);
   const near=all.filter(x=>x.d<=14).slice(0,max);
   return near.length>=4?near:all.slice(0,4);
 }
@@ -2838,9 +2842,9 @@ function renderProject(){
   $('#inW').value=S.w;$('#inH').value=S.h;$('#selBead').value=String(S.beadMm);$('#inPlate').value=S.plate;
   const [pw,ph]=plates(),n=pw*ph;
   $('#plateNote').innerHTML=`Este desenho ocupa <b>${n} placa${n>1?'s':''}</b> (${pw}×${ph}) de ${S.plate}×${S.plate} pinos. Cada placa cobre cerca de ${fmtCm(realCm(S.plate))}×${fmtCm(realCm(S.plate))} cm. Os cortes tracejados no quadriculado mostram onde uma placa termina e a próxima começa.`;
-  const opts=(skipAlias)=>PALETTE.map((p,i)=>skipAlias&&ALIAS_OF[p.code]?'':`<option value="${i+1}">${p.code} — ${p.name}${ALIAS_OF[p.code]?` (= ${ALIAS_OF[p.code]})`:''}</option>`).join('');
+  const opts=(skipAlias)=>PALETTE.map((p,i)=>skipAlias&&noPick(p.code)?'':`<option value="${i+1}">${p.code} — ${p.name}${ALIAS_OF[p.code]?` (= ${ALIAS_OF[p.code]})`:''}</option>`).join('');
   const f=$('#repFrom'),t=$('#repTo'),fv=f.value,tv=t.value;
-  f.innerHTML=opts(false);t.innerHTML=opts(true);f.value=fv||CODE_IDX.H2;t.value=tv||CODE_IDX.H7;     // o H12 (= A1) só aparece no "Trocar", nunca como destino
+  f.innerHTML=opts(false);t.innerHTML=opts(true);f.value=fv||CODE_IDX.H2;t.value=tv||CODE_IDX.H7;     // o H12 (= A1) aparece nas duas listas, com "(= A1)"; só a B12, que não existe, fica fora do destino
   renderRepSugg();
 }
 

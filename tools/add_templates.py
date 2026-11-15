@@ -30,6 +30,7 @@ ap.add_argument('--dry', action='store_true')
 ap.add_argument('--readd', action='store_true', help='recoloca também os que o usuário excluiu antes')
 ap.add_argument('--replace', action='store_true', help='nome que já existe: TROCA as linhas do molde (mantém id, categoria e posição). Use para refazer as versões de 120 cores quando os hex da paleta forem corrigidos; apaga ajustes que o usuário gravou nesses moldes')
 ap.add_argument('--fill-holes', action='store_true', help='preenche buraquinhos (vazios de até 3 contas cercados por contas): use nas remessas de ILUSTRAÇÃO (convert4); em pixel art copiado de gráfico o vazio pode ser de propósito')
+ap.add_argument('--limpar-soltas', action='store_true', help='tira/liga contas soltas (loose.fix_loose) nos itens recebidos: NÃO é mais o padrão (2026-11-14, o dono quer cada conta da imagem no molde)')
 ap.add_argument('--keep-big', action='store_true', help='NÃO reduz para 1 placa (por padrão todo molde novo com mais de 50 em algum lado é reduzido: política do catálogo desde 2026-10-27)')
 ap.add_argument('--templates', default=os.path.join(os.path.dirname(HERE), 'templates.js'))
 ap.add_argument('--autorizado', action='store_true', help='obrigatório com --replace ou --readd: só use quando o usuário pediu exatamente esses moldes (CLAUDE.md §4.9)')
@@ -80,7 +81,7 @@ for f in a.files:
         n, g, rows = item[:3]; opts = item[3] if len(item) > 3 else {}      # 4º item opcional: {"plates": N} = molde de N placas de propósito (não reduz para 1 placa)
         if a.fill_holes: rows = loose.fill_pinholes(rows)[0]
         _lc = loose.loose_count(rows)
-        if _lc: rows = loose.fix_loose(rows); nloose += _lc                 # regra do usuário: NUNCA contas soltas (loose.py)
+        if _lc and a.limpar_soltas: rows = loose.fix_loose(rows); nloose += _lc          # DESLIGADO desde 2026-11-14 (pedido dele: fiel por completo, cada conta da imagem é uma conta do molde); só com --limpar-soltas
         if n in names:
             if a.replace:
                 t = next(x for x in items if x['name'] == n)

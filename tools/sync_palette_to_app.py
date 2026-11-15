@@ -25,7 +25,7 @@ block = (f"{BEGIN}\n"
          f"const DEFAULT_PALETTE = [\n{rows}\n];\n"
          f"/* cores novas cujo hex foi ESTIMADO da foto do anúncio (marcadas com ~ em Ajustar cores) */\n"
          f"const VIVID_DEFAULT = {int(round(VIVID * 100))};   /* vivacidade padrão (%): o 3º valor de cada cor já vem com ela; o 4º é a medida crua da foto (100%) */\n"
-         f"/* contas que na prática são OUTRA (o H12 é o mesmo creme da A1): não aparecem para escolher e nunca são destino de troca de cores; os moldes antigos que tinham H12 já foram trocados */\n"
+         f"/* contas que na prática são OUTRA (o H12 é o mesmo creme da A1; a B12 não existe e vale a B8): o H12 volta a aparecer para escolher (2026-11-13), a B12 não; nenhuma das duas é escolhida por conversão nem por 'Refazer as cores'; os moldes antigos que tinham H12 já foram trocados */\n"
          f"const ALIAS_OF = {json.dumps({c['code']: c['alias'] for c in P.ALL if c.get('alias')})};\n"
          f"const EST_CODES = new Set([{est}]);\n"
          f"{END}")
