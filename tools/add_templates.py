@@ -43,6 +43,8 @@ items = d['items']
 names = {t['name'] for t in items}
 removed = set(d.get('removed') or [])
 ids = {t['id'] for t in items}
+import palette as _P
+for _l, _c in _P.LEGEND.items(): d['legend'].setdefault(_l, _c)      # a legenda do templates.js ganha as letras da paleta que ainda não tem (as 24 translúcidas, 2026-11-17): só o cabeçalho, nenhum molde muda
 letters = set(d['legend'])
 by_group = {}
 for t in items: by_group.setdefault(t['group'], Counter())[t['cat']] += 1

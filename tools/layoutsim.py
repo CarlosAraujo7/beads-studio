@@ -12,7 +12,7 @@ import numpy as np
 SP = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SP)
 
-from palette import HEX_BY_LETTER as _HEX      # letra -> 'RRGGBB' das 120 cores (serve para moldes de 24 ou de 120 cores)
+from palette import HEX_BY_LETTER as _HEX      # letra -> RRGGBB das 144 cores (120 do kit + 24 translúcidas; serve para moldes de 24 ou de 120 cores)
 RGB = {k: np.array([int(v[i:i + 2], 16) for i in (0, 2, 4)], float) for k, v in _HEX.items()}
 N = 24
 

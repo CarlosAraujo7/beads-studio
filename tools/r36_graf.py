@@ -136,21 +136,121 @@ def _ink_masked(im, grid, r, c, margin=None, thr=70.0, mask=None):
     return float((d > thr).mean())
 
 
-def make_ink(mode='single', thr=70.0, light=225, flat=14, mask=None):
+_HULL = {}
+
+
+def _hull_map(im, grid, thr, sat, lum, dil, base):
+    """(remessa 37) matriz H×W (bool): conta = célula CONFIANTE (miolo colorido: max-min > sat; ou escuro: luminosidade < lum) OU célula com tinta (código escrito, desvio >= thr) que está a até `dil` células de uma
+    confiante. O fundo em volta, com a marca d'água e as linhas guia por cima, fica de fora; as contas brancas (H01/H02, só o código escrito) ficam porque a figura as cerca"""
+    import scipy.ndimage as ndi
+    key = (id(im), hash(im[::97, ::89].tobytes()), grid['px'], grid['py'], grid['ox'], grid['oy'], grid['W'], grid['H'], thr, sat, lum, dil)
+    if key in _HULL: return _HULL[key]
+    H, W = grid['H'], grid['W']; px, py = grid['px'], grid['py']; m2 = 0.28 * min(px, py)
+    conf = np.zeros((H, W), bool); txt = np.zeros((H, W), bool)
+    for r in range(H):
+        for c in range(W):
+            x0 = grid['ox'] + c * px; y0 = grid['oy'] + r * py
+            ya, yb, xa, xb = int(round(y0 + m2)), int(round(y0 + py - m2)), int(round(x0 + m2)), int(round(x0 + px - m2))
+            if yb <= ya or xb <= xa or ya < 0 or xa < 0 or yb > im.shape[0] or xb > im.shape[1]: continue
+            v = np.median(im[ya:yb, xa:xb].reshape(-1, 3), axis=0)
+            conf[r, c] = (v.max() - v.min() > sat) or (v.mean() < lum)
+            txt[r, c] = base(im, grid, r, c, None, thr) >= 0.01
+    hull = ndi.binary_dilation(conf, structure=np.ones((3, 3)), iterations=dil)
+    res = (conf | txt) & hull
+    _HULL.clear(); _HULL[key] = res
+    return res
+
+
+_TMPL = {}
+
+
+def _tmpl_map(im, grid, sat, lum, dmin, dstrong, nthr, dil, n=13):
+    """(remessa 37) a rosa em chamas 拼小豆: conta = (a) célula CONFIANTE (miolo colorido: max-min > sat; ou escuro: luminosidade < lum; o código escrito escurece o miolo das contas brancas até ~150, por isso `lum`
+    é baixo) OU (b) célula pálida com o código escrito: correlação (NCC) da janela n×n em cinza com o MODELO do código impresso >= nthr. O modelo é a mediana das janelas das células não confiantes de tinta
+    muito forte (desvio >= dstrong, dentro do casco). A marca d'água ('@ AnanDC' em cinza) atravessa células vazias e dá desvio de 130 a 240, mas não parece com o 'H01' impresso (NCC perto de 0); o código
+    impresso, mesmo meio coberto por um traço da marca d'água, dá NCC de 0,56 a 0,95. Só vale perto da figura (a até `dil` células de uma confiante)."""
+    import scipy.ndimage as ndi
+    key = (id(im), hash(im[::97, ::89].tobytes()), grid['px'], grid['py'], grid['ox'], grid['oy'], grid['W'], grid['H'], sat, lum, dmin, dstrong, nthr, dil)
+    if key in _TMPL: return _TMPL[key]
+    H, W = grid['H'], grid['W']; px, py = grid['px'], grid['py']; m2 = 0.28 * min(px, py); mg = GF.cell_margin(grid)
+    gray = (im[..., 0] * 0.299 + im[..., 1] * 0.587 + im[..., 2] * 0.114).astype(np.float64)
+    conf = np.zeros((H, W), bool); D = np.zeros((H, W))
+    for r in range(H):
+        for c in range(W):
+            x0 = grid['ox'] + c * px; y0 = grid['oy'] + r * py
+            ya, yb, xa, xb = int(round(y0 + m2)), int(round(y0 + py - m2)), int(round(x0 + m2)), int(round(x0 + px - m2))
+            if yb <= ya or xb <= xa or ya < 0 or xa < 0 or yb > im.shape[0] or xb > im.shape[1]: continue
+            v = np.median(im[ya:yb, xa:xb].reshape(-1, 3), axis=0)
+            conf[r, c] = (v.max() - v.min() > sat) or (v.mean() < lum)
+            ya, yb, xa, xb = int(round(y0 + mg)), int(round(y0 + py - mg)), int(round(x0 + mg)), int(round(x0 + px - mg))
+            s_ = im[ya:yb, xa:xb].astype(np.float32)
+            q = (s_ // 12).reshape(-1, 3).astype(int); keys = q[:, 0] * 10000 + q[:, 1] * 100 + q[:, 2]
+            vals, cnt = np.unique(keys, return_counts=True)
+            dom = s_.reshape(-1, 3)[keys == vals[np.argmax(cnt)]].mean(axis=0)
+            D[r, c] = float(np.linalg.norm(s_ - dom, axis=2).max())
+    hull = ndi.binary_dilation(conf, structure=np.ones((3, 3)), iterations=dil)
+
+    def crop(r, c, dx=0, dy=0):
+        cx = grid['ox'] + (c + 0.5) * px + dx; cy = grid['oy'] + (r + 0.5) * py + dy
+        x0 = int(round(cx - n / 2)); y0 = int(round(cy - n / 2))
+        return gray[y0:y0 + n, x0:x0 + n]
+
+    def norm(a):
+        a = a - a.mean(); s_ = np.linalg.norm(a); return a / s_ if s_ > 0 else a
+    h1 = ndi.binary_dilation(conf, structure=np.ones((3, 3)), iterations=1)
+    cells = [(r, c) for r in range(H) for c in range(W) if (not conf[r, c]) and h1[r, c] and D[r, c] >= dstrong and 0 <= (grid['oy'] + r * py) and crop(r, c).shape == (n, n)]
+    res = conf.copy()
+    if cells:
+        T = norm(np.median(np.stack([crop(r, c) for r, c in cells]), axis=0))
+        for r in range(H):
+            for c in range(W):
+                if conf[r, c] or not hull[r, c] or D[r, c] < dmin: continue
+                best = -1.0
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        a = crop(r, c, dx, dy)
+                        if a.shape == (n, n): best = max(best, float((norm(a) * T).sum()))
+                if best >= nthr: res[r, c] = True
+    _TMPL.clear(); _TMPL[key] = res
+    return res
+
+
+def make_ink(mode='single', thr=70.0, light=225, flat=14, mask=None, sat=40, lum=215, dmin=15.0, dil=1, dstrong=300.0, nthr=0.55):
     """a função de tinta do r35_graf.cap_graph, com o limiar escolhido por gráfico.
     'single' = fração do miolo que se desvia da cor dominante em mais de `thr` (RGB euclidiano); thr alto (130 a 160) ignora marca d'água cinza-clara e linhas guia (a marca d'água não é escura).
     'two'    = célula de COR (a mediana do miolo não é fundo claro e liso) é conta (tinta 1,0): marca d'água fina não muda a cor dominante; célula CLARA só é conta se tem tinta escura (>= thr):
-               o código escrito num branco H2/H12 é escuro e a marca d'água e a linha guia não"""
+               o código escrito num branco H2/H12 é escuro e a marca d'água e a linha guia não
+    'tmpl'   = (remessa 37) conta = célula confiante (colorida ou escura) OU célula pálida cujo texto casa (NCC) com o código impresso: separa o 'H01' impresso do traço da marca d'água (rosa em chamas 拼小豆)
+    'hull'   = (remessa 37) conta = célula colorida ou escura (confiante) ou com tinta (desvio >= thr) a até `dil` células de uma confiante: a marca d'água fora da figura não conta (a rosa em chamas 拼小豆)
+    'wm'     = (remessa 37) conta só se colorida E (mais escura que o fundo OU com tinta >= thr): a marca d'água clara por cima de tudo
+    'lum'    = (remessa 37) como 'sat', mais: miolo mais escuro que o fundo (luminosidade < `lum`) com tinta mínima `dmin` também é conta (conta cinza com o código claro quase sem contraste)
+    'sat'    = (remessa 37) célula de COR SATURADA (max-min do miolo > `sat`) é conta; a célula pouco saturada (conta pálida, branca, cinza ou preta, e o fundo com o tom das linhas guia laranja) só é conta se tem tinta
+               (o código escrito, desvio >= thr da cor dominante): o fundo cinza com a linha guia laranja por perto tinha max-min 15 e passava por conta no modo 'two'"""
     base = (lambda im, grid, r, c, margin=None, thr=70.0: _ink_masked(im, grid, r, c, margin, thr, mask)) if mask is not None else GF._ink
 
     def f(im, grid, r, c, margin=None, thr_=None):
         if margin is None: margin = GF.cell_margin(grid)
         if mode == 'single': return base(im, grid, r, c, margin, thr)
+        if mode == 'tmpl':          # (remessa 37) ver _tmpl_map
+            m = _tmpl_map(im, grid, sat, lum, dmin, dstrong, nthr, dil)
+            return 1.0 if (0 <= r < m.shape[0] and 0 <= c < m.shape[1] and m[r, c]) else 0.0
+        if mode == 'hull':          # (remessa 37) ver _hull_map
+            m = _hull_map(im, grid, thr, sat, lum, dil, base)
+            return 1.0 if (0 <= r < m.shape[0] and 0 <= c < m.shape[1] and m[r, c]) else 0.0
         x0 = grid['ox'] + c * grid['px']; y0 = grid['oy'] + r * grid['py']
         m2 = 0.28 * min(grid['px'], grid['py'])
         ya, yb, xa, xb = int(round(y0 + m2)), int(round(y0 + grid['py'] - m2)), int(round(x0 + m2)), int(round(x0 + grid['px'] - m2))
         if yb <= ya or xb <= xa: return 0.0
         v = np.median(im[ya:yb, xa:xb].reshape(-1, 3), axis=0)
+        if mode == 'sat':
+            if v.max() - v.min() > sat: return 1.0
+            return base(im, grid, r, c, margin, thr)
+        if mode == 'wm':          # marca d'água cinza por cima de tudo (a rosa amarela): conta = miolo colorido (max-min > `sat`) e, ao mesmo tempo, mais escuro que o fundo (lum) ou com tinta forte (>= thr); nunca só pela tinta
+            return 1.0 if (v.max() - v.min() > sat and (v.mean() < lum or base(im, grid, r, c, margin, thr) >= 0.01)) else 0.0
+        if mode == 'lum':          # 'sat' + conta cinza ou pálida mais ESCURA que o fundo (luminosidade do miolo < `lum`) com um mínimo de tinta (>= dmin): o código escrito claro sobre cinza médio quase não contrasta
+            if v.max() - v.min() > sat: return 1.0
+            if v.mean() < lum and base(im, grid, r, c, margin, dmin) >= 0.01: return 1.0
+            return base(im, grid, r, c, margin, thr)
         if not (v.min() >= light and v.max() - v.min() <= flat): return 1.0
         return base(im, grid, r, c, margin, thr)
     return f

@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 import r5, tplfile
 
 OLD = json.load(open(os.path.join(HERE, 'backups', 'palette-pre-contas.json'), encoding='utf-8'))['colors']
-NEW = json.load(open(os.path.join(HERE, 'data', 'palette.json'), encoding='utf-8'))['colors']
+NEW = [c for c in json.load(open(os.path.join(HERE, 'data', 'palette.json'), encoding='utf-8'))['colors'] if not c.get('serie')]      # só as 120 do kit: as translúcidas (2026-11-17) não entram no "Refazer as cores" (igual ao app)
 OLD_BY_L = {c['letter']: c for c in OLD}; NEW_BY_L = {c['letter']: c for c in NEW}; NEW_BY_C = {c['code']: c for c in NEW}
 h2 = lambda h: np.array([int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)], float)
 

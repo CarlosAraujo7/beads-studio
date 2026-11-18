@@ -187,6 +187,11 @@ _A_LAB = np.array([T.rgb2lab(np.array([int(c['hex'][i:i + 2], 16) for i in (1, 3
 _A_NEUTRAL = np.array([c['code'] in ('H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7') for c in _A_COL])
 _A_ALIAS = np.array([bool(c.get('alias')) for c in _A_COL])      # H12 = A1 (mesma conta): as conversões novas nunca escolhem o H12
 _A_BASE = np.arange(len(_A_COL)) < 24      # as 24 do kit antigo têm hex "conhecido": ganham 1 ΔE de vantagem no empate
+# 2026-11-17, pedido do dono (comprou a bandeja nova de 24 contas TRANSLÚCIDAS, índices 121..144 da paleta; CLAUDE.md §7.73): "nas remessas futuras leve elas em conta quando necessário".
+# Uma translúcida só é escolhida quando é CLARAMENTE mais parecida que a melhor das 120 do kit (palette.EXTRA_MARGIN, 4 de ΔE2000 por padrão): onde o kit já tem uma conta quase igual (azul-céu, rosa choque,
+# laranja…) fica a do kit, e as translúcidas entram nos buracos da paleta (azul-marinho, verde-floresta, azul-ardósia, roxos e azuis apagados, verde-sálvia…). BEADNEW=0 as desliga (reproduz as conversões de antes).
+_A_EXTRA = np.array([bool(c.get('serie')) for c in _A_COL])
+_A_EXTRA_PEN = np.where(_A_EXTRA, (_PAL120.EXTRA_MARGIN if _PAL120.USE_EXTRA else 1e9), 0.0)      # somada à distância de cada conta: 0 nas 120 do kit, a margem nas translúcidas (1e9 com BEADNEW=0). Quem escolhe conta por ΔE2000 fora do near120 (r37_graf.near_plain, a separação de tons do g33/r35/r38) soma isto também
 
 def _de2000(l1, L2):
     """ΔE2000 entre uma cor Lab (3,) e várias (n,3)"""
@@ -245,6 +250,7 @@ def near120(rgb, allowed=None, dark=False, skin=None):
     l = np.array(T.rgb2lab(np.array(rgb, float)))
     d = _de2000(l, _A_LAB) - _A_BASE * 1.0
     d = np.where(_A_ALIAS, 1e9, d)
+    d = d + _A_EXTRA_PEN
     if np.hypot(l[1], l[2]) < 7: d = np.where(_A_NEUTRAL, d, 1e9)
     elif skin and not dark and is_skin(rgb): d = np.where(_A_SKIN, d, 1e9)
     # quase pretos: cor de contorno vira o PRETO (H7) e não "preto amarelado/esverdeado" (B11/B15/G8), que misturados no mesmo contorno dão um tracejado;

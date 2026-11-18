@@ -450,7 +450,7 @@ def split_letters(sn, M, pick, colmap=(), minde=4.0, maxde=8.0, slack=5.0):
         d_cur = float(r5._de2000(lab[c], r5._A_LAB[[r5._A_LET.index(letter[c])]])[0])
         d = r5._de2000(lab[c], r5._A_LAB)
         best = None
-        for i in np.argsort(d):
+        for i in np.argsort(d + r5._A_EXTRA_PEN):          # as translúcidas (2026-11-17) só valem se forem claramente mais parecidas: a ordem leva a margem, a distância de cada uma continua a verdadeira
             i = int(i)
             if i not in cand: continue
             lt = r5._A_LET[i]

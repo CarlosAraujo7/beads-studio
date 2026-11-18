@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw
 import img2tpl as T
 
 from palette import HEX_BY_LETTER
-L2HEX = {l: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for l, h in HEX_BY_LETTER.items()}    # as 120 letras (moldes de qualquer das paletas)
+L2HEX = {l: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for l, h in HEX_BY_LETTER.items()}    # as 144 letras (as 120 do kit + as 24 translúcidas; moldes de qualquer das paletas)
 
 def render_flat(items, path, scale=8, cols=4, cell=None, W=1500):
     """items = [(titulo, rows)]"""

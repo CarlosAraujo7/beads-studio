@@ -1,5 +1,5 @@
 {
-"fonte": "cores medidas nas fotos das contas SEM TAMPA (2026-11-02); ver CLAUDE.md §7.38",
+"fonte": "cores medidas nas fotos das contas SEM TAMPA (2026-11-02); ver CLAUDE.md §7.38 + 24 translúcidas da bandeja nova (2026-11-17, tools/measure_translucidas.py; §7.73)",
 "colors": [
 {
 "code": "B3",
@@ -962,6 +962,222 @@
 "letter": "Þ",
 "est": true,
 "hex_foto": "#886D6F"
+},
+{
+"code": "D10",
+"name": "Índigo escuro",
+"hex": "#171745",
+"letter": "à",
+"est": true,
+"hex_foto": "#151748",
+"serie": "translucida"
+},
+{
+"code": "R9",
+"name": "Roxo ametista",
+"hex": "#5F448F",
+"letter": "á",
+"est": true,
+"hex_foto": "#60419A",
+"serie": "translucida"
+},
+{
+"code": "Y5",
+"name": "Ameixa",
+"hex": "#7D4883",
+"letter": "â",
+"est": true,
+"hex_foto": "#814588",
+"serie": "translucida"
+},
+{
+"code": "P10",
+"name": "Lavanda acinzentada",
+"hex": "#69749B",
+"letter": "ã",
+"est": true,
+"hex_foto": "#69749B",
+"serie": "translucida"
+},
+{
+"code": "R13",
+"name": "Grafite",
+"hex": "#232A31",
+"letter": "ä",
+"est": true,
+"hex_foto": "#232A31",
+"serie": "translucida"
+},
+{
+"code": "R2",
+"name": "Framboesa",
+"hex": "#CC4C75",
+"letter": "å",
+"est": true,
+"hex_foto": "#DB3A74",
+"serie": "translucida"
+},
+{
+"code": "Y1",
+"name": "Rosa chiclete",
+"hex": "#C97797",
+"letter": "æ",
+"est": true,
+"hex_foto": "#CE7498",
+"serie": "translucida"
+},
+{
+"code": "R11",
+"name": "Orquídea",
+"hex": "#8D6791",
+"letter": "ç",
+"est": true,
+"hex_foto": "#8D6791",
+"serie": "translucida"
+},
+{
+"code": "Q5",
+"name": "Azul-ardósia",
+"hex": "#26425B",
+"letter": "è",
+"est": true,
+"hex_foto": "#26425B",
+"serie": "translucida"
+},
+{
+"code": "R1",
+"name": "Vermelho tijolo",
+"hex": "#A13C39",
+"letter": "é",
+"est": true,
+"hex_foto": "#AB3232",
+"serie": "translucida"
+},
+{
+"code": "R3",
+"name": "Laranja tangerina",
+"hex": "#D88E40",
+"letter": "ê",
+"est": true,
+"hex_foto": "#E18A26",
+"serie": "translucida"
+},
+{
+"code": "Y2",
+"name": "Damasco",
+"hex": "#B98A51",
+"letter": "ë",
+"est": true,
+"hex_foto": "#BC8948",
+"serie": "translucida"
+},
+{
+"code": "B9",
+"name": "Verde-floresta",
+"hex": "#1A5142",
+"letter": "ì",
+"est": true,
+"hex_foto": "#1A5142",
+"serie": "translucida"
+},
+{
+"code": "R10",
+"name": "Amarelo-limão",
+"hex": "#C0BF4C",
+"letter": "í",
+"est": true,
+"hex_foto": "#BEC029",
+"serie": "translucida"
+},
+{
+"code": "R4",
+"name": "Verde-lima",
+"hex": "#A8BD49",
+"letter": "î",
+"est": true,
+"hex_foto": "#A2BF27",
+"serie": "translucida"
+},
+{
+"code": "Y3",
+"name": "Verde-sálvia",
+"hex": "#7BAB8B",
+"letter": "ï",
+"est": true,
+"hex_foto": "#7BAB8B",
+"serie": "translucida"
+},
+{
+"code": "C12",
+"name": "Azul-noite",
+"hex": "#20396E",
+"letter": "ð",
+"est": true,
+"hex_foto": "#193973",
+"serie": "translucida"
+},
+{
+"code": "R6",
+"name": "Ciano vivo",
+"hex": "#3BBDD4",
+"letter": "ñ",
+"est": true,
+"hex_foto": "#1CBED7",
+"serie": "translucida"
+},
+{
+"code": "R5",
+"name": "Verde-esmeralda",
+"hex": "#49C38D",
+"letter": "ò",
+"est": true,
+"hex_foto": "#1BC687",
+"serie": "translucida"
+},
+{
+"code": "Q2",
+"name": "Verde-maçã",
+"hex": "#82BB79",
+"letter": "ó",
+"est": true,
+"hex_foto": "#7ABD71",
+"serie": "translucida"
+},
+{
+"code": "D4",
+"name": "Azul royal",
+"hex": "#485EB6",
+"letter": "ô",
+"est": true,
+"hex_foto": "#375DC7",
+"serie": "translucida"
+},
+{
+"code": "R7",
+"name": "Azul-céu",
+"hex": "#45A7E7",
+"letter": "õ",
+"est": true,
+"hex_foto": "#1BA8F1",
+"serie": "translucida"
+},
+{
+"code": "R8",
+"name": "Azul-celeste",
+"hex": "#5DADF4",
+"letter": "ö",
+"est": true,
+"hex_foto": "#44AEFF",
+"serie": "translucida"
+},
+{
+"code": "Y4",
+"name": "Azul-bebê",
+"hex": "#7EDCFB",
+"letter": "ø",
+"est": true,
+"hex_foto": "#79DCFD",
+"serie": "translucida"
 }
 ],
 "vivacidade": 0.7

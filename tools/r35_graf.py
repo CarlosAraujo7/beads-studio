@@ -69,7 +69,7 @@ def _ink(im, grid, r, c, margin=None, thr=70.0):
     return float((d > thr).mean())
 
 
-def cap_graph(idx, grid, legend, name='', chips=None, fix=None, verbose=True, dbg=None, iters=4, ink_on=0.01, ink_off=0.01, split=True, force=None, ocr=True, chips_first=False, margin=None, nb_w=0.0, hole_n=0):
+def cap_graph(idx, grid, legend, name='', chips=None, fix=None, verbose=True, dbg=None, iters=4, ink_on=0.01, ink_off=0.01, split=True, force=None, ocr=True, chips_first=False, margin=None, nb_w=0.0, hole_n=0, chips_final=False):
     """gráfico com código em cada célula e legenda 'COD:n COD:n …'. Devolve as linhas de letras do kit (sem recortar nada). Cada célula é um dos códigos da legenda ou VAZIA; atribuição de custo
     mínimo (húngaro) com a capacidade de cada código = a contagem impressa e a de vazio = o resto da grade.
     `nb_w` (remessa 36; 0 = como antes): quando há mais células com tinta do que contas na legenda (marca d'água e linha guia que contam como tinta), quem sai é decidido pela vizinhança: soltar uma célula
@@ -147,6 +147,9 @@ def cap_graph(idx, grid, legend, name='', chips=None, fix=None, verbose=True, db
         for c in names:
             pts = [lab[i] for i, k in enumerate(keys) if assign[k] == c]
             if pts and c != '.': model[c] = np.median(np.array(pts), axis=0)
+    if chips_final:          # (remessa 37) a conta do kit de cada código vem da cor da FICHA da legenda (a cor real da conta, sem a tela da captura: o branco da conta H02 numa captura é 246 e virava D8), não da mediana das células
+        for code in lex:
+            if code in chips: model[code] = illus._lab(np.array(chips[code], np.float32).reshape(1, 1, 3)).reshape(3)
     got = {k: v for k, v in assign.items() if v != '.'}
     for (lin, col), code in (fix or {}).items():
         if code == '.': got.pop((lin, col), None)
@@ -178,7 +181,7 @@ def cap_graph(idx, grid, legend, name='', chips=None, fix=None, verbose=True, db
         todo.sort(key=lambda c: -cnt.get(c, 0))
         for c in todo:
             d_cur = float(r5._de2000(labk[c], r5._A_LAB[[r5._A_LET.index(letters[c])]])[0]); d = r5._de2000(labk[c], r5._A_LAB)
-            for i in np.argsort(d):
+            for i in np.argsort(d + r5._A_EXTRA_PEN):          # as translúcidas (2026-11-17) só valem se forem claramente mais parecidas: a ordem leva a margem, a distância de cada uma continua a verdadeira
                 i = int(i)
                 if i not in cand: continue
                 lt = r5._A_LET[i]
