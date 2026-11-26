@@ -171,7 +171,7 @@ _PLAIN = {}
 def near_plain(rgb, allowed=None, dark=False, skin=None):
     """(remessa 37) a conta do kit MAIS PARECIDA (ΔE2000), sem as travas das ilustrações do `r5.near120` (quase preto -> H7, vermelho escuro -> F8, pele, amarelo vivo): nos gráficos a cor de cada código é a
     da legenda e a LEI DA FIDELIDADE manda a conta do kit mais próxima. A regra do preto mandava o vinho escuro do gráfico (78,34,30) para o H7 quando o G8 do kit (85,43,36) está a ΔE 2,8, e o tijolo
-    (134,52,48) para o F8 vivo (ΔE 14,5) quando o F11 do kit está a 5,7. Fica o que não é regra de cor: contas alias (H12, B12) nunca são escolhidas, cinza de verdade (croma < 7) só vira cinza
+    (134,52,48) para o F8 vivo (ΔE 14,5) quando o F11 do kit está a 5,7. Fica o que não é regra de cor: contas alias (hoje só o H12; o B12 deixou de ser alias em 2026-11-26) nunca são escolhidas, cinza de verdade (croma < 7) só vira cinza
     e o H1 transparente vira D8 (pedido dele)."""
     import r5
     k = tuple(int(round(v / 2.0)) for v in rgb)

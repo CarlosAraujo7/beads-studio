@@ -66,6 +66,8 @@ CATEGORIES = [
     ('supernatural', 'Supernatural', C), ('monster-high', 'Monster High', T), ('snoopy', 'Snoopy', T),
     # --- remessa 38
     ('south-park', 'South Park', T),
+    # --- remessa 40
+    ('shin-chan', 'Shin-chan', T), ('pingu', 'Pingu', T), ('animal-crossing', 'Animal Crossing', G), ('borboletas', 'Borboletas', 'cAnimals'), ('plantas', 'Plantas', 'cSun'),
     # --- temas específicos
     ('egito-antigo', 'Egito Antigo', S), ('religiao', 'Religião', S), ('gato-da-sorte', 'Gato da sorte', 'cAnimals'),
     ('earrings', 'Brincos', 'cEarrings'),

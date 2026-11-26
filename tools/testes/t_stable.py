@@ -74,10 +74,10 @@ async def open_mold(b, pat='Pikachu sentado'):
 
 
 async def scen_montar(b):
-    sels = ['#asmSeg', '#asmMirror', '#spanSeg', '#rPrev', '#rNext', '#rNum', '#rAll', '#rNext2', '.rownav', '.spanrow', '#btnResetProg', '#pText']
+    sels = ['#asmSeg', '#asmMirror', '#asmUp', '#spanSeg', '#fcBtn', '#rPrev', '#rNext', '#rNum', '#rAll', '#rNext2', '.rownav', '.spanrow', '#btnResetProg', '#pText']
     for span in (1, 2):
         await open_mold(b)
-        await b.js("setMode('assemble');setAsmSpan(%d);S.asm.row=groupStart(0);S.asm.row=nextGroup(1,-1);renderAssemble()" % span, 0.5)
+        await b.js("setMode('assemble');setAsmSpan(%d);S.asm.row=asmFirst();renderAssemble()" % span, 0.5)      # a montagem começa pela base e sobe: "Próxima linha" passa por todas as linhas
         tr = Track('Montar (linha por linha, %d linha%s por vez): passar por todas as linhas' % (span, 's' if span == 2 else ''), sels)
         for i in range(70):
             await tr.snap(b, 'passo %d' % i)
@@ -94,9 +94,36 @@ async def scen_montar(b):
     tr = Track('Montar: espelhado sim/não', sels)
     for on in (True, False, True):
         await b.js("setAsmMirror(%s)" % ('true' if on else 'false'), 0.25); await tr.snap(b, 'espelho %s' % on)
-    tr.report(['#asmSeg', '#asmMirror', '#spanSeg', '#rPrev', '#rNext', '#rNum', '#rAll', '#rNext2'])
+    tr.report(['#asmSeg', '#asmMirror', '#asmUp', '#spanSeg', '#rPrev', '#rNext', '#rNum', '#rAll', '#rNext2'])
+    # sentido da montagem: de baixo para cima (padrão) e de cima para baixo; passando pelas linhas nos dois, nada muda de lugar
+    tr = Track('Montar: sentido da montagem (de baixo para cima, de cima para baixo, de novo de baixo para cima), passando por todas as linhas', sels)
+    for up in (True, False, True):
+        await b.js("setMode('assemble');setAsmDir(%s);S.asm.row=asmFirst();renderAssemble()" % ('true' if up else 'false'), 0.3)
+        for i in range(70):
+            await tr.snap(b, 'sentido %s, passo %d' % ('baixo→cima' if up else 'cima→baixo', i))
+            more = await b.js("(()=>{const n=document.getElementById('rNext2');if(!n||n.disabled)return false;n.click();return true})()")
+            await asyncio.sleep(0.04)
+            if not more: break
+    tr.report()
+    # Linha por linha com UMA cor (passada): trocar de cor (nomes e números de tamanhos bem diferentes), passar pelas linhas, marcar e chegar ao fim da passada
+    await open_mold(b)
+    await b.js("setMode('assemble');setAsmSpan(2);S.done.fill(0);asmChanged();renderAssemble()", 0.4)
+    tr = Track('Montar (linha por linha, uma cor): trocar de cor, passar pelas linhas, marcar e terminar a passada', sels)
+    cols = json.loads(await b.js("JSON.stringify((()=>{const o=[];for(let v=1;v<=NCOL;v++)if(counts[v])o.push(v);return o.sort((a,b)=>counts[b]-counts[a])})())"))
+    for i, c in enumerate(cols):
+        await b.js("setFcol(%d)" % c, 0.1); await tr.snap(b, 'cor %d' % i)
+    await b.js("setFcol(%d)" % cols[0], 0.2)
+    for i in range(70):
+        await tr.snap(b, 'passada, passo %d' % i)
+        await b.js("document.getElementById('rAll').click()", 0.08)
+        more = await b.js("(()=>{const n=document.getElementById('rNext2');if(!n||n.disabled||/Próxima cor/.test(n.textContent))return false;n.click();return true})()")
+        await asyncio.sleep(0.04)
+        if not more: break
+    await tr.snap(b, 'passada pronta')
+    await b.js("setFcol(0)", 0.2); await tr.snap(b, 'todas as cores')
+    tr.report()
     # cor por cor
-    sels2 = ['#asmSeg', '#cAll', '#cNone', '#asmMirror']
+    sels2 = ['#asmSeg', '#cAll', '#cNone', '#asmMirror', '#asmUp']
     tr = Track('Montar (cor por cor): escolher cores e marcar', sels2)
     await b.js("document.querySelector('#asmSeg button[data-view=color]').click()", 0.3)
     nc = await b.js("document.querySelectorAll('#asmBody .cfocus').length")

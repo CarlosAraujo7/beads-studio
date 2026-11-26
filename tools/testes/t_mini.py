@@ -65,7 +65,7 @@ async def main():
             maxMini:Math.max(...ts.filter(isMini).map(t=>Math.max(t.w,t.h))),
             kurama:ts.some(t=>t.name==='Kurama (Raposa de Nove Caudas)'),winx:ts.filter(t=>t.cat==='winx-club').length}})())"""))
         print('   Pequenos:', d)
-        check('Pequenos: minis e pequenos naturais, sem molde grande', d['mini'] > 300 and d['grandeNatural'] == 0, str(d))
+        check('Pequenos: minis e pequenos naturais, sem molde grande', d['mini'] > 150 and d['grandeNatural'] == 0, str(d))          # ele apagou 332 minis em 2026-11-19 (restam 194): o limite era 300
         check('Pequenos: os minis têm até ~30 contas de lado', d['maxMini'] <= 31, str(d['maxMini']))
         check('Pequenos mostra o Kurama (Raposa de Nove Caudas) e as Winx', d['kurama'] and d['winx'] >= 9, str(d))
 

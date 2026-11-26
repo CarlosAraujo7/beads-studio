@@ -448,6 +448,27 @@ body[data-view="edit"] .home{display:none!important}
 .rowacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rowacts .btn{width:100%;min-width:0;justify-content:center}
 .asmnav .rowacts .btn{min-height:30px}      /* com ou sem ícone, a fileira tem sempre a mesma altura (regra 4.11) */
+/* Linha por linha com UMA COR (pedido dele, 2026-11-20): a fileira "Cor:" tem sempre o mesmo tamanho e o botão ocupa o resto dela (o texto é cortado com reticências); o rótulo tem a mesma largura do "Por vez:" */
+.asmnav .spanrow>span:first-child{flex:none;min-width:54px}
+.fcbtn{flex:1;min-width:0;justify-content:flex-start;gap:8px;min-height:30px;font-weight:600}
+.fcdot{flex:none;width:17px;height:17px;border-radius:50%;border:1px solid var(--bead-edge)}
+.fcdot.all{background:conic-gradient(#e63946,#f4a261,#e9c46a,#4caf8a,#3d8fd1,#8e5bd6,#e63946)}
+.fcbtn .fcname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.fcbtn .fcleft{flex:none;font-size:11.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.fcbtn .fcarr{flex:none;color:var(--muted);font-size:11px}
+.fcbtn.on{border-color:var(--accent);background:var(--accent-soft)}
+.fcpass{margin:0 0 10px;padding:9px 11px;border-radius:11px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--panel));font-size:12.5px;line-height:1.35}
+.fcpass .fch{display:flex;align-items:center;gap:8px;margin-bottom:6px;white-space:nowrap}
+.fcpass .fch b{font-size:13.5px}
+.fcpass .fcn{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.fcpass .fcbar{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.fcpass .fcbar i{display:block;height:100%;background:var(--ok)}
+.fcpass .fcw{margin-top:7px;color:var(--muted)} .fcpass .fcw b{color:var(--ink)}
+.fcpass .fcw.hop{color:var(--ink)}
+.fcpop .subpop-h{grid-template-columns:1fr auto}
+.subrow.cur{border-color:var(--accent);background:var(--accent-soft)}
+.fcpop .subrow[data-v="0"]{position:sticky;top:0;z-index:2;background:var(--panel);border-color:var(--line);margin-bottom:5px}      /* "Todas as cores" nunca sai da vista, mesmo com a lista rolada até uma cor lá embaixo */
+.fcpop .subrow[data-v="0"].cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
 .rownav .mid input{width:58px;text-align:center;font-weight:700;font-size:15px;padding:4px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel)}
 .strip{width:100%;display:block;margin:10px 0 2px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);cursor:pointer}
@@ -1203,7 +1224,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid var(--l
   <!-- ===================== PALETA ===================== -->
   <footer class="dock" id="dock">
     <div class="curcolor"><div class="big" id="curBig"></div><div><b id="curName"></b><small id="curMeta"></small></div></div>
-    <button class="btn" id="palMore" aria-haspopup="true" aria-expanded="false" title="Abrir todas as cores do kit (120) e as translúcidas da bandeja nova (24), por família (busque por código ou nome)">Todas as cores <span class="palcount">143</span></button>
+    <button class="btn" id="palMore" aria-haspopup="true" aria-expanded="false" title="Abrir todas as cores do kit (120) e as translúcidas da bandeja nova (24), por família (busque por código ou nome)">Todas as cores <span class="palcount">144</span></button>
     <span id="palHint">As cores do desenho estão na lista à direita: clique numa para pintar com ela.</span>
     <div id="palUsed" aria-label="Cores deste desenho"></div>
     <div id="palPop" class="palpop" hidden role="dialog" aria-label="Todas as cores">
@@ -1307,6 +1328,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid var(--l
         <div class="seg small" id="asmSeg"><button data-view="row" class="on">Linha por linha</button><button data-view="color" >Cor por cor</button></div>
         <label class="stockchk" style="margin:12px 0 4px" title="Você monta na placa, cobre com fita e vira a peça: ela sai espelhada. Ligado, a tela e o Guia de montagem já mostram a figura espelhada."><input type="checkbox" id="asmMirror" checked> Espelhado (para virar com fita)</label>
         <div class="note" id="mirNote" style="margin:0"></div>
+        <label class="stockchk" id="asmUpLbl" style="margin:10px 0 0" title="Ligado: a Linha por linha começa pela linha de base (a de baixo) e sobe; “Próxima linha” e a tecla → vão para cima. Desligado: começa pela primeira linha e desce."><input type="checkbox" id="asmUp" checked> Montar de baixo para cima (começa pela base)</label>
       </div>
       <div class="sec asmnav" id="asmNav"></div>
       <div class="sec" id="asmBody"></div>
@@ -1519,8 +1541,14 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid var(--l
   <div class="subpop-b" id="subBody"></div>
   <div class="subpop-f"><span>As cores da tela são estimadas de foto: confira na conta de verdade.</span><button class="btn sm" id="subOther" type="button">Outra cor…</button></div>
 </div>
+<!-- Montar, Linha por linha: escolher a cor da passada (só as contas dela em cada linha) -->
+<div id="fcPop" class="subpop fcpop" hidden role="dialog" aria-label="Cor da passada na montagem por linha">
+  <div class="subpop-h"><div><b>Montar só uma cor por vez</b><small>Escolha a cor desta passada: a lista de linhas só mostra as contas dela.</small></div><button class="btn sm" id="fcClose" type="button">Fechar</button></div>
+  <div class="subpop-b" id="fcBody"></div>
+  <div class="subpop-f"><span>Passe o desenho todo com uma cor; depois escolha a próxima e passe as linhas de novo. A lista segue a ordem de “Cor por cor”.</span></div>
+</div>
 
-<script>(function(){var b='20261117b',v=b;try{var s=JSON.parse(localStorage.getItem('beadstudio.tplv')||'null');if(s&&s.base===b)v=b+'-'+s.t}catch(e){}window.TPL_BASE_V=b;document.write('<script src="templates.js?v='+v+'"><\/script><script src="projetos3d.js?v='+b+'"><\/script><script src="remessas.js?v='+b+'"><\/script>')})();</script>
+<script>(function(){var b='20261126a',v=b;try{var s=JSON.parse(localStorage.getItem('beadstudio.tplv')||'null');if(s&&s.base===b)v=b+'-'+s.t}catch(e){}window.TPL_BASE_V=b;document.write('<script src="templates.js?v='+v+'"><\/script><script src="projetos3d.js?v='+b+'"><\/script><script src="remessas.js?v='+b+'"><\/script>')})();</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -1677,16 +1705,16 @@ const DEFAULT_PALETTE = [
 ];
 /* cores novas cujo hex foi ESTIMADO da foto do anúncio ou das fotos das contas (marcadas com ~ em Ajustar cores) */
 const VIVID_DEFAULT = 70;   /* vivacidade padrão (%): o 3º valor de cada cor já vem com ela; o 4º é a medida crua da foto (100%) */
-/* contas que na prática são OUTRA (o H12 é o mesmo creme da A1; a B12 não existe e vale a B8): o H12 volta a aparecer para escolher (2026-11-13), a B12 não; nenhuma das duas é escolhida por conversão nem por 'Refazer as cores'; os moldes antigos que tinham H12 já foram trocados */
-const ALIAS_OF = {"B12": "B8", "H12": "A1"};
+/* contas que na prática são OUTRA: só o H12, que é o mesmo creme da A1 (aparece para escolher desde 2026-11-13, mas nenhuma conversão nem o 'Refazer as cores' o escolhe; os moldes antigos que tinham H12 já foram trocados). A B12 JÁ FOI apelido da B8 (2026-11-11 a 2026-11-26: a cartela ② imprimia 'B13' no círculo verde-escuro e ele não achou a B12); o adesivo da bandeja nova provou que ela existe e voltou a ser uma conta como as outras */
+const ALIAS_OF = {"H12": "A1"};
 const EST_CODES = new Set(["B3", "C3", "D9", "E2", "G1", "A4", "B5", "C5", "D6", "E4", "G5", "A6", "B8", "C8", "D7", "F5", "G7", "A7", "A1", "A3", "A5", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "B1", "B2", "B4", "B6", "B7", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18", "B19", "B20", "C1", "C2", "C4", "C6", "C7", "C9", "C10", "C11", "C13", "C14", "C15", "C16", "C17", "D1", "D2", "D3", "D5", "D8", "D11", "D12", "D13", "D14", "D15", "D16", "D17", "D18", "D19", "D20", "D21", "E1", "E3", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14", "G2", "G3", "G6", "G8", "G9", "G13", "G14", "G17", "H6", "H12", "M5", "M6", "M9", "M12", "D10", "R9", "Y5", "P10", "R13", "R2", "Y1", "R11", "Q5", "R1", "R3", "Y2", "B9", "R10", "R4", "Y3", "C12", "R6", "R5", "Q2", "D4", "R7", "R8", "Y4"]);
 /* as 24 contas TRANSLÚCIDAS da bandeja nova (D10 R9 Y5 P10 R13 R2 Y1 R11 Q5 R1 R3 Y2 B9 R10 R4 Y3 C12 R6 R5 Q2 D4 R7 R8 Y4): aparecem como 'translúcida' nas trocas e nas listas */
 const TRANSL_CODES = new Set(["D10", "R9", "Y5", "P10", "R13", "R2", "Y1", "R11", "Q5", "R1", "R3", "Y2", "B9", "R10", "R4", "Y3", "C12", "R6", "R5", "Q2", "D4", "R7", "R8", "Y4"]);
 /* letra de cada cor (a mesma do TPL_LEGEND do templates.js): o app a junta à legenda do catálogo, para gravar moldes com as cores novas mesmo que o templates.js ainda não as tenha */
 const PAL_LEGEND = {"g": "B3", "e": "C3", "x": "D9", "q": "E2", "s": "G1", "y": "A4", "f": "B5", "c": "C5", "v": "D6", "p": "E4", "t": "G5", "a": "A6", "h": "B8", "b": "C8", "u": "D7", "r": "F5", "n": "G7", "o": "A7", "i": "H1", "w": "H2", "l": "H3", "m": "H4", "d": "H5", "k": "H7", "j": "A1", "z": "A3", "A": "A5", "B": "A8", "C": "A9", "D": "A10", "E": "A11", "F": "A12", "G": "A13", "H": "A14", "I": "A15", "J": "B1", "K": "B2", "L": "B4", "M": "B6", "N": "B7", "O": "B10", "P": "B11", "Q": "B12", "R": "B13", "S": "B14", "T": "B15", "U": "B16", "V": "B17", "W": "B18", "X": "B19", "Y": "B20", "Z": "C1", "0": "C2", "1": "C4", "2": "C6", "3": "C7", "4": "C9", "5": "C10", "6": "C11", "7": "C13", "8": "C14", "9": "C15", "!": "C16", "#": "C17", "$": "D1", "%": "D2", "&": "D3", "(": "D5", ")": "D8", "*": "D11", "+": "D12", ",": "D13", "-": "D14", "/": "D15", ":": "D16", ";": "D17", "<": "D18", "=": "D19", ">": "D20", "?": "D21", "@": "E1", "[": "E3", "]": "E5", "^": "E6", "_": "E7", "`": "E8", "{": "E9", "|": "E10", "}": "E11", "~": "E12", "À": "E13", "Á": "E14", "Â": "E15", "Ã": "F1", "Ä": "F2", "Å": "F3", "Æ": "F4", "Ç": "F6", "È": "F7", "É": "F8", "Ê": "F9", "Ë": "F10", "Ì": "F11", "Í": "F12", "Î": "F13", "Ï": "F14", "Ð": "G2", "Ñ": "G3", "Ò": "G6", "Ó": "G8", "Ô": "G9", "Õ": "G13", "Ö": "G14", "Ø": "G17", "Ù": "H6", "Ú": "H12", "Û": "M5", "Ü": "M6", "Ý": "M9", "Þ": "M12", "à": "D10", "á": "R9", "â": "Y5", "ã": "P10", "ä": "R13", "å": "R2", "æ": "Y1", "ç": "R11", "è": "Q5", "é": "R1", "ê": "R3", "ë": "Y2", "ì": "B9", "í": "R10", "î": "R4", "ï": "Y3", "ð": "C12", "ñ": "R6", "ò": "R5", "ó": "Q2", "ô": "D4", "õ": "R7", "ö": "R8", "ø": "Y4"};
 /*PAL-END*/
-/* das contas "iguais" (ALIAS_OF): a B12 não existe e some dos menus de escolha; o H12 existe na cartela (na bandeja é o mesmo creme da A1) e VOLTA a aparecer para escolher, com a nota "= A1"
-   (o dono, 2026-11-13: "Sim, voltar o H12"). O importador de imagem e o "Refazer as cores" continuam sem escolher nenhuma das duas. */
+/* das contas "iguais" (ALIAS_OF): hoje só o H12, que existe na cartela (na bandeja é o mesmo creme da A1) e aparece para escolher, com a nota "= A1"
+   (o dono, 2026-11-13: "Sim, voltar o H12"). O importador de imagem e o "Refazer as cores" não o escolhem. A B12 já foi apelido da B8 (2026-11-11 a 2026-11-26) e voltou a ser uma conta normal. */
 const PICK_ALIAS=['H12'];
 const noPick=code=>!!ALIAS_OF[code]&&!PICK_ALIAS.includes(code);
 /* paleta ANTERIOR (estimada da foto do anúncio e da tabela impressa), guardada só para o botão "Voltar às cores antigas" em Ajustar cores (2026-11-02): fora do bloco PAL, que o sync_palette_to_app.py regrava */
@@ -1838,7 +1866,7 @@ const S = {
   zoom:14, showGrid:true, showCodes:false, style:'bead',
   mode:'create', tab:'counts', sort:'count',
   beadMm:2.6, plate:50, stock:{},
-  asm:{view:'row',row:0,color:0,hoverRun:null,span:1,mirror:true,tgt:-1,last:-1},      /* span: 1 ou 2 linhas por vez na Montar (lembrado em beadstudio.asmspan); mirror: Montar e Guia mostram a figura ESPELHADA (beadstudio.asmmirror) */
+  asm:{view:'row',row:0,color:0,hoverRun:null,span:1,mirror:true,tgt:-1,last:-1,fcol:0,from:-1,up:true,fresh:true},      /* up: a Linha por linha monta de BAIXO PARA CIMA (começa pela linha de base; lembrado em beadstudio.asmdir); fresh: desenho novo ou carregado (a 1ª vez que abre a Montar começa pelo início da montagem); span: 1 ou 2 linhas por vez na Montar (lembrado em beadstudio.asmspan); mirror: Montar e Guia mostram a figura ESPELHADA (beadstudio.asmmirror); fcol: cor da "passada" na Linha por linha (0 = todas); from: o grupo de linhas de onde se veio (para dizer quantas linhas pular) */
   hl:0, hlLock:0, hover:null,
   tpl:null, tplDirty:false,   /* molde que está sendo editado: {kind:'builtin'|'mine', id, name} */
   sel:null, selW:0, selH:0,   /* seleção de contas: máscara (1 = selecionada) do tamanho da placa */
@@ -1947,7 +1975,12 @@ function cellVis(i,x,y,v){
   if(S.mode==='assemble'){
     if(S.done[i])return [1,0];
     const a=S.asm;
-    if(a.view==='row') return (y>=a.row&&y<a.row+rowSpanLen(a.row))?[1,1]:[0.2,0];
+    if(a.view==='row'){
+      const inG=y>=a.row&&y<a.row+rowSpanLen(a.row),fc=asmFc();
+      if(!fc)return inG?[1,1]:[0.2,0];
+      /* passada de UMA cor: só as contas dela, nas linhas atuais, levam o anel; as dela em outras linhas ficam meio apagadas (mostram o que ainda falta da passada) e o resto, bem fraco */
+      return v===fc?(inG?[1,1]:[0.62,0]):[inG?0.3:0.16,0];
+    }
     if(drawBaseY>=0) return y===drawBaseY?[1,1]:[ASM_BG,0];
     return a.color&&v===a.color?[1,1]:[ASM_BG,0];
   }
@@ -1977,7 +2010,7 @@ function staticSig(W,H,dpr,cs,w,h,flip,sm){
   if(sm)for(let i=0;i<sm.length;i++)hs=(hs*31+sm[i])|0;
   for(let i=0;i<PALETTE.length;i++){const x=PALETTE[i].hex;hp=(hp*31+x.charCodeAt(1)*7+x.charCodeAt(3)*13+x.charCodeAt(5)+x.charCodeAt(2)*5+x.charCodeAt(4)*3+x.charCodeAt(6)*11)|0}
   const a=S.asm;
-  return [W,H,dpr,cs,w,h,S.style,S.showGrid,S.showCodes,S.mode,S.plate,S.mirrorH,S.mirrorV,flip,S.mode==='assemble'?a.view+'|'+a.row+'|'+a.color+'|'+rowSpanLen(a.row):'',S.hl,S.hlLock,hg,hd,hs,hp,themeVer].join('|');
+  return [W,H,dpr,cs,w,h,S.style,S.showGrid,S.showCodes,S.mode,S.plate,S.mirrorH,S.mirrorV,flip,S.mode==='assemble'?a.view+'|'+a.row+'|'+a.color+'|'+rowSpanLen(a.row)+'|'+asmFc():'',S.hl,S.hlLock,hg,hd,hs,hp,themeVer].join('|');
 }
 function draw(){
   rafP=false;
@@ -2214,9 +2247,10 @@ const SEL_HINTS={
   col:'Clique numa coluna (ou no número dela) para pegar a coluna inteira · arraste para pegar só um trecho · botão direito tira · Esc limpa tudo',
   rect:'Arraste para marcar uma área · botão direito tira da seleção · Esc limpa tudo'
 };
-const ASM_HINT='Clique nas contas para marcar o que você já colocou na placa · ↑ ↓ trocam de linha (ou de duas em duas, se escolher "2 linhas") · Espaço marca a linha';
+const ASM_HINT='Clique nas contas para marcar · ↑ ↓ trocam de linha (ou de duas) · → avança, ← volta · Espaço marca a linha';
 const ASM_HINT_COLOR='Primeiro a linha de base · depois siga o caminho numerado a partir da conta de anel verde · Espaço = Coloquei · → pula · ← volta';
-function updHint(){$('#hint').textContent=selecting()?SEL_HINTS[S.selShape]:(S.mode==='create'?TOOL_HINTS[S.tool]:(S.asm.mirror?'ESPELHADO · ':'')+(S.asm.view==='color'?ASM_HINT_COLOR:ASM_HINT))}
+const ASM_HINT_FC='Passada de uma cor · clique nas contas dela para marcar · ↑ ↓ → ← pulam as linhas sem ela · Espaço marca as dela';
+function updHint(){$('#hint').textContent=selecting()?SEL_HINTS[S.selShape]:(S.mode==='create'?TOOL_HINTS[S.tool]:(S.asm.mirror?'ESPELHADO · ':'')+(S.asm.view==='color'?ASM_HINT_COLOR:asmFc()?ASM_HINT_FC:ASM_HINT))}
 function syncSelUI(){
   const on=selecting(),b=$('#btnSel');
   b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
@@ -2298,6 +2332,7 @@ cv.addEventListener('pointerdown',e=>{
   if(selecting()){startSelDrag(S.selShape,c,e);return}
   if(S.mode==='assemble'){
     const i=c.y*S.w+c.x; if(!S.grid[i])return;
+    if(!asmCan(i))return;      // passada de uma cor: o clique só marca as contas dessa cor
     const val=S.done[i]?0:1; drag={kind:'asm',val}; S.done[i]=val; if(val)S.asm.last=i; asmChanged(); return;
   }
   let tool=S.tool;
@@ -2318,7 +2353,7 @@ cv.addEventListener('pointermove',e=>{
   const prev=S.hover; S.hover=c;
   if(!prev!==!c||(prev&&c&&(prev.x!==c.x||prev.y!==c.y))){updateHoverInfo();requestDraw()}
   if(!drag){cv.style.cursor=rulerAt(e)?'pointer':'';return}
-  if(drag.kind==='asm'){if(c){const i=c.y*S.w+c.x;if(S.grid[i]&&S.done[i]!==drag.val){S.done[i]=drag.val;if(drag.val)S.asm.last=i;asmChanged()}}return}
+  if(drag.kind==='asm'){if(c){const i=c.y*S.w+c.x,fc=asmFc();if(S.grid[i]&&(!fc||S.grid[i]===fc)&&S.done[i]!==drag.val){S.done[i]=drag.val;if(drag.val)S.asm.last=i;asmChanged()}}return}      // passada de uma cor: arrastar também só pega as contas dela
   const cc=cellAt(e,true);
   if(drag.kind==='select'){
     if(drag.shape==='pen')bres(drag.last.x,drag.last.y,cc.x,cc.y,(x,y)=>selStamp(drag,x,y));   // sem buracos, mesmo se o mouse andar rápido
@@ -2406,7 +2441,7 @@ $('#palMore .palcount').textContent=NCOL-Object.keys(ALIAS_OF).filter(noPick).le
 function buildPalette(){
   const body=$('#palBody');body.innerHTML='';
   const groups=FAMILY_NAMES.map(()=>[]);
-  PALETTE.forEach((p,i)=>{if(!noPick(p.code))groups[colorFamily(p)].push(i+1)});          // a B12 (não existe) não aparece; o H12 (= A1) aparece, com a nota na dica
+  PALETTE.forEach((p,i)=>{if(!noPick(p.code))groups[colorFamily(p)].push(i+1)});          // todas aparecem (o H12 = A1, com a nota na dica)
   groups.forEach((list,gi)=>{
     if(!list.length)return;
     list.sort((a,b)=>PALETTE[b-1].lab[0]-PALETTE[a-1].lab[0]);
@@ -2626,10 +2661,11 @@ $('#repFrom').addEventListener('change',renderRepSugg);$('#repTo').addEventListe
    ===================================================================== */
 const RC3={skinT:10,hueW:0.35,hueFree:12,skinHueFree:18,chromaW:0.45,chromaFree:10,dullW:0.15,dullFree:20,darkW:0.35,lightW:0.12,dupPen:5,sameT:3,countK:6,lam:1.5,cap:30,rho:0.8,top:10,passes:8,lw:1.5,slack:8};
 const SKIN_NEW_CODES=['E11','E1','E14','E15','G1','A9','A12','F1','F14','G2','G3','G9','E8','H12','A1','G14','M9'];
-/* contas que NÃO contam como separadas: o H12 é o mesmo creme da A1 (o dono, 2026-11-02, "o H12 não existe nas cartelas e dá certo trocar pela A1") e a B12 não existe nas cartelas (o dono, 2026-11-11: "não existe a cor B12 nas paletas… já passei olhando todas"; vale a B8); nunca são destino de uma troca */
-const ALIAS_CODES=['H12','B12'];
+/* contas que NÃO contam como separadas: o H12 é o mesmo creme da A1 (o dono, 2026-11-02, "o H12 não existe nas cartelas e dá certo trocar pela A1"); nunca é destino de uma troca.
+   A B12 também esteve aqui (2026-11-11 a 2026-11-26, "não existe a cor B12 nas paletas"), mas o adesivo da bandeja nova (2026-11-26) provou que ela existe: é a conta verde-escura da bandeja ②, cuja cartela imprime "B13" */
+const ALIAS_CODES=['H12'];
 /* o que dizer de cada uma (ALIAS_OF vem da paleta; o texto é daqui) */
-const ALIAS_NOTE={H12:'Na bandeja é o mesmo creme da A1',B12:'Esse código não existe nas cartelas do kit: use a B8 (a verde mais parecida)'};
+const ALIAS_NOTE={H12:'Na bandeja é o mesmo creme da A1'};
 const aliasNote=code=>ALIAS_NOTE[code]||('É a mesma conta da '+ALIAS_OF[code]);
 const lchOf=l=>[l[0],Math.hypot(l[1],l[2]),(Math.atan2(l[2],l[1])*180/Math.PI+360)%360];
 const angDiff=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
@@ -2823,7 +2859,7 @@ function renderCounts(){
     const p=PALETTE[v-1],n=counts[v],st=S.stock[p.code];
     return `<div class="crow${S.color===v?' on':''}${S.hlLock===v?' lock':''}" data-v="${v}" style="--c:${p.hex}" tabindex="0"${S.color===v?' aria-current="true"':''} title="Clique para pintar com ${p.code} — ${p.name}">
       <span class="swb"><span class="sw" style="background:${p.hex};color:${p.ink}">${p.code}</span></span>
-      <div class="nm"><b>${p.name}</b><small>${(n/total*100).toFixed(1).replace('.',',')}% do desenho${p.transl?'<span class="trtag" title="Conta translúcida da bandeja nova">translúcida</span>':''}${ALIAS_OF[p.code]?` · ${p.code==='B12'?'esse código não existe: use a B8':'é a mesma conta da '+ALIAS_OF[p.code]}`:''}${confBadge(v)}</small></div>
+      <div class="nm"><b>${p.name}</b><small>${(n/total*100).toFixed(1).replace('.',',')}% do desenho${p.transl?'<span class="trtag" title="Conta translúcida da bandeja nova">translúcida</span>':''}${ALIAS_OF[p.code]?` · é a mesma conta da ${ALIAS_OF[p.code]}`:''}${confBadge(v)}</small></div>
       <div class="num">${fmt(n)}</div>
       <div class="stockbox"><input type="number" min="0" inputmode="numeric" placeholder="tenho" value="${st==null?'':st}" data-code="${p.code}" aria-label="Quantas contas ${p.name} você tem"><small></small></div>
       <button type="button" class="swapbtn" data-sub="${v}" title="Cores substitutas: veja as parecidas com ${p.code} e troque em todo o desenho" aria-label="Cores substitutas de ${p.code}" aria-haspopup="dialog" aria-expanded="false">${icon('swap',15)}</button>
@@ -2881,7 +2917,7 @@ function renderProject(){
   $('#plateNote').innerHTML=`Este desenho ocupa <b>${n} placa${n>1?'s':''}</b> (${pw}×${ph}) de ${S.plate}×${S.plate} pinos. Cada placa cobre cerca de ${fmtCm(realCm(S.plate))}×${fmtCm(realCm(S.plate))} cm. Os cortes tracejados no quadriculado mostram onde uma placa termina e a próxima começa.`;
   const opts=(skipAlias)=>PALETTE.map((p,i)=>skipAlias&&noPick(p.code)?'':`<option value="${i+1}">${p.code} — ${p.name}${p.transl?' (translúcida)':''}${ALIAS_OF[p.code]?` (= ${ALIAS_OF[p.code]})`:''}</option>`).join('');
   const f=$('#repFrom'),t=$('#repTo'),fv=f.value,tv=t.value;
-  f.innerHTML=opts(false);t.innerHTML=opts(true);f.value=fv||CODE_IDX.H2;t.value=tv||CODE_IDX.H7;     // o H12 (= A1) aparece nas duas listas, com "(= A1)"; só a B12, que não existe, fica fora do destino
+  f.innerHTML=opts(false);t.innerHTML=opts(true);f.value=fv||CODE_IDX.H2;t.value=tv||CODE_IDX.H7;     // o H12 (= A1) aparece nas duas listas, com "(= A1)"
   renderRepSugg();
 }
 
@@ -2904,15 +2940,62 @@ const groupStart=y=>asmSpan()===1?y:Math.max(0,y-((y+S.h)%2));
 const rowSpanLen=g=>asmSpan()===2&&g+1<S.h&&groupStart(g+1)===g?2:1;
 const groupRows=g=>rowSpanLen(g)===2?[g,g+1]:[g];
 const groupHasBeads=g=>groupRows(g).some(rowHasBeads);
-function nextGroup(dir,from){          // `from` = linha de cima de um grupo (ou fora do desenho); devolve o início do próximo grupo que tem contas, ou `from`
+/* LINHA POR LINHA COM UMA COR (pedido do dono, 2026-11-20: "montar por linha e com cores específicas: eu vou montando só os pretos de cada linha primeiro e, depois de passar o desenho todo,
+   escolho outra cor e passo todas as linhas de novo"). Com uma cor escolhida (`S.asm.fcol`, a "passada"), a Linha por linha mostra, marca e navega só pelas contas dela: a lista, a faixa e o
+   quadriculado só destacam as dela, Marcar/espaço/clique só marcam as dela e as setas e "Próxima linha" pulam as linhas (ou pares de linhas) que não têm mais conta dela para colocar.
+   Sem cor escolhida (0), tudo se comporta como sempre. `asmFc` é `function` (içada): o updHint e o draw a chamam muito cedo. */
+function asmFc(){return S.asm.view==='row'&&S.asm.fcol&&counts[S.asm.fcol]?S.asm.fcol:0}
+function rowHas(y,fc,pend){for(let x=0;x<S.w;x++){const i=y*S.w+x,v=S.grid[i];if(v&&(!fc||v===fc)&&(!pend||!S.done[i]))return true}return false}      // a linha tem conta (da cor fc; pend = ainda não colocada)?
+const groupHas=(g,fc,pend)=>groupRows(g).some(y=>rowHas(y,fc,pend));
+const pendTest=fc=>g=>groupHas(g,fc,true);
+function nextGroup(dir,from,test){          // `from` = linha de cima de um grupo (ou fora do desenho); devolve o início do próximo grupo que passa em `test` (padrão: tem contas), ou `from`
+  test=test||groupHasBeads;
   let y=dir>0?from+(from>=0&&from<S.h?rowSpanLen(from):1):from-1;
-  while(y>=0&&y<S.h){const g=groupStart(y);if(groupHasBeads(g))return g;y=dir>0?g+rowSpanLen(g):g-1}
+  while(y>=0&&y<S.h){const g=groupStart(y);if(test(g))return g;y=dir>0?g+rowSpanLen(g):g-1}
   return from}
+function groupsAll(){const a=[];for(let y=0;y<S.h;){const g=groupStart(y);a.push(g);y=g+rowSpanLen(g)}return a}
+function nearestGroup(from,test){      // o grupo mais perto de `from` que passa em `test` (empate: o de baixo); -1 se nenhum
+  let best=-1,bd=1e9;
+  for(const g of groupsAll()){if(!test(g))continue;const d=Math.abs(g-from);if(d<bd||(d===bd&&g>best)){bd=d;best=g}}
+  return best}
+/* SENTIDO DA MONTAGEM (pedido do dono, 2026-11-20: "eu gosto de começar e montar a partir da base do molde"): a Linha por linha começa pela linha de BASE (a de baixo) e SOBE: "Próxima linha" e a
+   tecla → vão para cima. Quem prefere o contrário desliga "Montar de baixo para cima" no painel (`S.asm.up`, beadstudio.asmdir). ↑ e ↓ andam sempre para cima e para baixo na tela.
+   `asmAdv()` = -1 (sobe) ou +1 (desce); `asmFirst` = o 1º grupo de linhas NESSA ordem; `asmHome` = por onde começa um desenho novo ou carregado (o 1º que ainda tem conta por colocar). */
+const asmAdv=()=>S.asm.up?-1:1;
+function asmFirst(test){      // o 1º grupo de linhas, na ordem da montagem (a base primeiro; o topo, se o sentido for de cima para baixo), que passa em `test` (padrão: tem contas); -1 se nenhum
+  const g=S.asm.up?nextGroup(-1,S.h,test):nextGroup(1,-1,test);
+  return g>=0&&g<S.h&&(test||groupHasBeads)(g)?g:-1}
+function asmHome(){      // o começo da montagem: o 1º grupo, na ordem da montagem, que ainda tem conta para colocar (se tudo já foi colocado, o 1º que tem conta); -1 se o desenho está vazio
+  const g=asmFirst(pendTest(0));return g>=0?g:asmFirst()}
+function asmFixRow(){      // o grupo atual tem que ter contas (e, numa passada de uma cor, contas dessa cor); senão vai para o mais perto
+  const fc=asmFc();let g=groupStart(clamp(S.asm.row,0,S.h-1));
+  if(!fc){if(!groupHasBeads(g)){const n=nearestGroup(g,groupHasBeads);if(n>=0)g=n}return g}
+  if(!groupHas(g,fc,false)){let n=nearestGroup(g,pendTest(fc));if(n<0)n=nearestGroup(g,x=>groupHas(x,fc,false));if(n>=0)g=n}
+  return g}
+function asmGo(g){      // vai para o grupo g (guarda de onde veio: serve para dizer quantas linhas pular)
+  if(g!==S.asm.row)S.asm.from=S.asm.row;
+  S.asm.row=g;S.asm.hoverRun=null;renderAssemble();requestDraw();scrollToRow()}
+function asmStep(dir){      // ↑ ↓ e os botões: o grupo seguinte (ou anterior) que tem contas; numa passada de uma cor, que ainda tem conta dela para colocar
+  const fc=asmFc(),g=S.asm.row,n=fc?nextGroup(dir,g,pendTest(fc)):nextGroup(dir,g);
+  if(n!==g)asmGo(n)}
+function setFcol(v){      // escolhe a cor da passada (0 = todas as cores) e vai para o 1º grupo de linhas, na ordem da montagem (a base primeiro), que ainda tem contas dela para colocar
+  v=v&&counts[v]?v:0;S.asm.fcol=v;S.asm.from=-1;S.asm.hoverRun=null;
+  if(v){const n=asmFirst(pendTest(v));if(n>=0)S.asm.row=n}      // cada passada recomeça pela base; se já estava pela metade, o 1º grupo com conta dela por colocar é exatamente onde ela parou
+  renderAssemble();requestDraw();scrollToRow()}
+function setAsmDir(up){      // sentido da Linha por linha: de baixo para cima (padrão; começa pela linha de base) ou de cima para baixo
+  S.asm.up=!!up;lsSet('beadstudio.asmdir',S.asm.up?1:0);S.asm.from=-1;S.asm.hoverRun=null;
+  if(!doneTotal&&total){const fc=asmFc(),s=fc?asmFirst(pendTest(fc)):asmHome();if(s>=0)S.asm.row=s}      // nada colocado ainda: vai para o novo começo (a base ou o topo); com contas já colocadas, fica onde você está
+  renderAssemble();requestDraw();scrollToRow();
+  toast(S.asm.up?'Montagem de baixo para cima: começa pela linha de base e sobe':'Montagem de cima para baixo: começa pela primeira linha e desce')}
+let fcNudgeT=0;
+function asmCan(i){      // a conta i pode ser marcada agora? Numa passada de uma cor, só as dessa cor (o aviso aparece no máximo a cada 6 s)
+  const fc=asmFc();if(!fc||S.grid[i]===fc)return true;
+  if(Date.now()-fcNudgeT>6000){fcNudgeT=Date.now();toast(`Passada só com ${PALETTE[fc-1].code}: clique nas contas dessa cor. Para marcar as outras, escolha “Todas as cores” em Cor.`)}
+  return false}
 function setAsmSpan(n){
-  S.asm.span=n===2?2:1;lsSet('beadstudio.asmspan',S.asm.span);S.asm.hoverRun=null;
-  let g=groupStart(clamp(S.asm.row,0,S.h-1));
-  if(!groupHasBeads(g)){const a=nextGroup(1,g);g=groupHasBeads(a)?a:nextGroup(-1,g)}
-  S.asm.row=g;renderAssemble();requestDraw();scrollToRow()}
+  S.asm.span=n===2?2:1;lsSet('beadstudio.asmspan',S.asm.span);S.asm.hoverRun=null;S.asm.from=-1;
+  S.asm.row=groupStart(clamp(S.asm.row,0,S.h-1));S.asm.row=asmFixRow();
+  renderAssemble();requestDraw();scrollToRow()}
 function asmChanged(){
   const was=total>0&&doneTotal===total;
   recount();renderAssemble();requestDraw();scheduleSave();
@@ -2947,43 +3030,72 @@ function setAsmMirror(on){
   requestDraw();
   toast(S.asm.mirror?'Montagem e guia espelhados (para virar com a fita)':'Montagem e guia na visão normal');
 }
+/* a caixa "Montar de baixo para cima" do painel: vale para a Linha por linha; na Cor por cor aparece ligada e travada (ela sempre começa pela linha de base e sobe) */
+function syncDirUI(){
+  const c=$('#asmUp');if(!c)return;const col=S.asm.view==='color';
+  c.checked=col?true:!!S.asm.up;c.disabled=col;
+  const l=$('#asmUpLbl');if(l)l.title=col?'A Cor por cor sempre começa pela linha de base e sobe.':'Ligado: a Linha por linha começa pela linha de base (a de baixo) e sobe; “Próxima linha” e a tecla → vão para cima. Desligado: começa pela primeira linha e desce.'}
 function renderAssemble(){
-  syncMirrorUI();
+  syncMirrorUI();syncDirUI();
   const pct=total?Math.round(doneTotal/total*100):0;
   $('#pText').innerHTML=total?`<b>${fmt(doneTotal)}</b> de ${fmt(total)} contas colocadas · ${pct}%`:'Nada para montar ainda.';
   $('#pFill').style.width=pct+'%';
   $$('#asmSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===S.asm.view));
   const box=$('#asmBody'),nav=$('#asmNav');
+  if(S.asm.view!=='row'||!total)closeFcPop();      // a lista de cores da passada só existe na Linha por linha
   if(!total){nav.innerHTML='';box.innerHTML='<p class="note" style="margin:0">Crie um desenho (ou escolha um molde) no modo <b>Criar</b> e volte aqui. O guia diz, linha por linha, quais contas pegar e onde colocar.</p>';return}
   if(S.asm.view==='row') renderRowView(box,nav); else renderColorView(box,nav);
 }
 /* A montagem tem DUAS partes: `nav` = os controles (por vez, setas, número da linha, marcar e próxima), sempre com a mesma estrutura e o mesmo tamanho, presa no alto do painel;
    `box` = o que muda de uma linha para outra (contagens, tira, cores, lista). Assim, passando as linhas, nenhum botão muda de lugar. */
+/* o quadro da passada de uma cor (no alto da lista): andamento, onde estão as que faltam e, se este grupo de linhas não é o vizinho do anterior, quantas linhas pular */
+function fcRowsPend(fc,y0,y1){let k=0;for(let y=Math.max(0,y0);y<Math.min(S.h,y1);y++)for(let x=0;x<S.w;x++){const i=y*S.w+x;if(S.grid[i]===fc&&!S.done[i])k++}return k}
+const rowsLbl=g=>{const r=groupRows(g);return r.length>1?`das linhas ${r[0]+1} e ${r[1]+1}`:`da linha ${r[0]+1}`};
+function fcPassBox(fc,g,rows,here,left,passDone,nextC){
+  const p=PALETTE[fc-1],n=counts[fc],d=n-left,pct=n?Math.round(d/n*100):0,multi=rows.length>1;let w='',hop='';
+  if(passDone)w=`<div class="fcw">Todas as contas <b>${p.code}</b> estão colocadas 🎉 ${nextC?`A próxima cor da lista é a <b>${PALETTE[nextC-1].code}</b>: aperte <b>Próxima cor</b> ou escolha outra em <b>Cor</b>.`:'Não sobrou nenhuma outra cor para passar.'}</div>`;
+  else{
+    const up=fcRowsPend(fc,0,g),dn=fcRowsPend(fc,g+rows.length,S.h),parts=[];
+    if(here)parts.push(`<b>${fmt(here)}</b> ${multi?'nestas linhas':'nesta linha'}`);
+    if(up)parts.push(`<b>${fmt(up)}</b> nas linhas de cima`);
+    if(dn)parts.push(`<b>${fmt(dn)}</b> nas linhas de baixo`);
+    w=`<div class="fcw">Faltam <b>${fmt(left)}</b> ${p.code}: ${parts.join(' · ')}.</div>`;
+    const f=S.asm.from;      // veio de outro grupo cujas contas dessa cor já estão na placa: se não é o vizinho, diz quantas linhas pular (a placa não tem números)
+    if(f>=0&&f<S.h&&f!==g&&groupStart(f)===f&&groupHas(f,fc,false)&&!groupHas(f,fc,true)){
+      const gap=g>f?g-(f+rowSpanLen(f)):f-(g+rows.length);
+      if(gap>0)hop=`<div class="fcw hop">A partir das contas ${p.code} ${rowsLbl(f)} (já colocadas), <b>pule ${gap} ${gap===1?'linha':'linhas'}</b> ${g>f?'abaixo':'acima'}: ${gap===1?'ela não tem':'elas não têm'} ${p.code} para colocar.</div>`;
+    }
+  }
+  return `<div class="fcpass"><div class="fch"><i class="fcdot" style="background:${p.hex}"></i><b>Passada ${p.code}</b><span class="fcn">${fmt(d)} de ${fmt(n)} colocadas</span></div><span class="fcbar"><i style="width:${pct}%"></i></span>${w}${hop}</div>`;
+}
 function renderRowView(box,nav){
-  let g=clamp(S.asm.row,0,S.h-1);g=groupStart(g);
-  if(!groupHasBeads(g)){const a=nextGroup(1,g);g=groupHasBeads(a)?a:nextGroup(-1,S.h)}
+  if(S.asm.fcol&&!counts[S.asm.fcol])S.asm.fcol=0;      // a cor da passada sumiu do desenho (foi trocada no Criar)
+  const fc=asmFc(),g=asmFixRow(),pt=fc?pendTest(fc):null,cl=fc?PALETTE[fc-1]:null;
   S.asm.row=g;
   const rows=groupRows(g),multi=rows.length>1,sp2=asmSpan()===2;
-  const runsBy=rows.map(y=>{const rs=runsForRow(y);return asmMir()?rs.reverse():rs}),runs=runsBy.flat();      // espelhada: as contas da linha em ordem da esquerda da TELA para a direita
+  const runsBy=rows.map(y=>{let rs=runsForRow(y);if(fc)rs=rs.filter(r=>r.v===fc);return asmMir()?rs.reverse():rs}),runs=runsBy.flat();      // espelhada: as contas da linha em ordem da esquerda da TELA para a direita; passada de uma cor: só as contas dela
   const n=runs.reduce((s,r)=>s+r.n,0),dn=runs.reduce((s,r)=>s+r.done,0),pend=n-dn;
   const need={};runs.forEach(r=>{need[r.v]=(need[r.v]||0)+(r.n-r.done)});
   const take=Object.keys(need).filter(v=>need[v]).sort((a,b)=>need[b]-need[a]);
   const complete=pend===0;
-  const hasPrev=nextGroup(-1,g)!==g,hasNext=nextGroup(1,g)!==g;
+  const nx=dir=>fc?nextGroup(dir,g,pt):nextGroup(dir,g),hasUp=nx(-1)!==g,hasDown=nx(1)!==g,adv=asmAdv(),hasAdv=adv<0?hasUp:hasDown;      // ↑ ↓ andam para cima e para baixo na tela; "Próxima linha" e → seguem o sentido da montagem (padrão: de baixo para cima); passada de uma cor: só vale o grupo que ainda tem conta dela para colocar
+  const left=fc?counts[fc]-doneCounts[fc]:0,passDone=!!fc&&left===0;      // quantas faltam no desenho todo e se a passada acabou
+  let nextC=0;if(passDone){const list=[];for(let v=1;v<=NCOL;v++)if(counts[v])list.push(v);list.sort((a,b)=>counts[b]-counts[a]);nextC=cgNextColor(list,fc)}      // a próxima cor que ainda falta (mesma ordem de "Cor por cor")
   const lines=multi?'linhas':'linha';
   nav.innerHTML=`
     <div class="spanrow"><span>Por vez:</span><div class="seg small" id="spanSeg"><button data-n="1" class="${sp2?'':'on'}">1 linha</button><button data-n="2" class="${sp2?'on':''}" title="Mostra e marca duas linhas juntas (pares contados de baixo para cima)">2 linhas</button></div></div>
+    <div class="spanrow"><span>Cor:</span><button class="btn sm fcbtn${fc?' on':''}" id="fcBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="${fc?`Passada só com a cor ${cl.code}: a lista, as setas e o marcar usam só as contas dela. Clique para trocar de cor ou voltar a todas.`:'Escolha uma cor para montar só as contas dela em cada linha; depois de passar o desenho todo, escolha outra e passe as linhas de novo'}">${fc?`<i class="fcdot" style="background:${cl.hex}"></i><span class="fcname"><b>${cl.code}</b> · ${esc(cl.name.replace(/\s*\([A-Z]\d{1,2}\)\s*$/,''))}</span><span class="fcleft">${passDone?'completa ✓':`faltam ${fmt(left)}`}</span>`:`<i class="fcdot all"></i><span class="fcname">Todas as cores</span>`}<span class="fcarr">▾</span></button></div>
     <div class="rownav">
-      <button class="btn sm icon-only" id="rPrev" title="${sp2?'Duas linhas acima':'Linha anterior'} (↑)" ${hasPrev?'':'disabled'}>${icon('chevU')}</button>
+      <button class="btn sm icon-only" id="rPrev" title="${sp2?'Duas linhas acima':'Linha acima'} (↑)" ${hasUp?'':'disabled'}>${icon('chevU')}</button>
       <div class="mid"><span class="l">${multi?'Linhas':'Linha'}</span><input type="number" id="rNum" min="1" max="${S.h}" value="${g+1}"><span class="r">${multi?`e ${g+2} `:''}de ${S.h}</span></div>
-      <button class="btn sm icon-only" id="rNext" title="${sp2?'Duas linhas abaixo':'Próxima linha'} (↓)" ${hasNext?'':'disabled'}>${icon('chevD')}</button>
+      <button class="btn sm icon-only" id="rNext" title="${sp2?'Duas linhas abaixo':'Linha abaixo'} (↓)" ${hasDown?'':'disabled'}>${icon('chevD')}</button>
     </div>
     <div class="rowacts">
-      <button class="btn sm" id="rAll">${complete?`Desmarcar ${multi?'as duas linhas':'linha'}`:`Marcar ${multi?'as duas linhas':'linha toda'}`}</button>
-      <button class="btn sm ${complete&&hasNext?'primary':''}" id="rNext2" ${hasNext?'':'disabled'}>${sp2?'Próximas 2 linhas':'Próxima linha'} ${icon('chevR',16)}</button>
+      <button class="btn sm" id="rAll"${fc?` title="Marca (ou desmarca) só as contas ${cl.code} ${multi?'destas duas linhas':'desta linha'}"`:''}>${fc?`${complete?'Desmarcar':'Marcar'} ${cl.code} ${multi?'das 2 linhas':'da linha'}`:complete?`Desmarcar ${multi?'as duas linhas':'linha'}`:`Marcar ${multi?'as duas linhas':'linha toda'}`}</button>
+      <button class="btn sm ${passDone?(nextC?'primary':''):(complete&&hasAdv?'primary':'')}" id="rNext2" ${(passDone?nextC:hasAdv)?'':'disabled'} title="${passDone?'Começa a passada da próxima cor da lista (pela linha de base, se a montagem é de baixo para cima)':`${sp2?'Vai para as próximas duas linhas':'Vai para a próxima linha'}, ${adv<0?'acima':'abaixo'}, no sentido da montagem (→)`}">${passDone?'Próxima cor':sp2?'Próximas 2 linhas':'Próxima linha'} ${icon(passDone?'chevR':adv<0?'chevU':'chevD',16)}</button>
     </div>`;
-  box.innerHTML=`
-    <div class="note" style="margin:0 0 8px">${n} ${n===1?'conta':'contas'} ${multi?'nestas duas linhas':'nesta linha'}${dn?` · ${dn} ${dn===1?'já colocada':'já colocadas'}`:''}. Coloque da <b>esquerda para a direita</b>${multi?', as duas linhas de cada coluna juntas':''}.${asmMir()?' A tela está <b>espelhada</b> (para virar com a fita).':''}</div>
+  box.innerHTML=(fc?fcPassBox(fc,g,rows,pend,left,passDone,nextC):'')+`
+    <div class="note" style="margin:0 0 8px">${n} ${n===1?'conta':'contas'}${fc?' '+cl.code:''} ${multi?'nestas duas linhas':'nesta linha'}${dn?` · ${dn} ${dn===1?'já colocada':'já colocadas'}`:''}. Coloque da <b>esquerda para a direita</b>${multi?', as duas linhas de cada coluna juntas':''}.${asmMir()?' A tela está <b>espelhada</b> (para virar com a fita).':''}</div>
     <canvas id="rowStrip" class="strip" title="Visão ${multi?'das linhas inteiras':'da linha inteira'} — clique numa conta para marcar"></canvas>
     ${take.length?`<div class="take">${take.map(v=>`<span class="tk"><i style="background:${PALETTE[v-1].hex}"></i>${need[v]}× ${PALETTE[v-1].code}${confBadge(+v,true)}</span>`).join('')}</div>
     <div class="note" style="margin:2px 0 0">↑ separe estas contas antes de começar ${multi?'as linhas':'a linha'}</div>${confAlert(take.map(Number),multi)}`:''}
@@ -2991,15 +3103,22 @@ function renderRowView(box,nav){
       const p=PALETTE[r.v-1],st=r.done===r.n?'done':(r.done?'partial':'');
       const hd=multi&&(ix===0||runs[ix-1].y!==r.y)?`<div class="rowhd">Linha ${r.y+1}</div>`:'';
       return hd+`<button class="run ${st}" data-ix="${ix}"><span class="ck">${icon('check',15)}</span><span class="swb"><span class="sw" style="background:${p.hex};color:${p.ink}">${p.code}</span></span><span class="tx"><b>${r.n}× ${p.name}</b><small>${p.code}${r.done&&r.done<r.n?` · ${r.done}/${r.n} colocadas`:''}${confBadge(r.v)}</small></span><span class="cols">${r.n>1?`colunas<br>${Math.min(mx(r.x0),mx(r.x1))+1}–${Math.max(mx(r.x0),mx(r.x1))+1}`:`coluna<br>${mx(r.x0)+1}`}</span></button>`}).join('')}</div>
-    ${!hasNext&&complete?`<div class="alertbox good">Última${multi?'s':''} ${lines} concluída${multi?'s':''} 🎉</div>`:''}
-    <p class="note">Dica: clique numa conta do quadriculado para marcá-la como colocada, ou use ↑ ↓ e a barra de espaço (marca/desmarca ${multi?'as duas linhas':'a linha'}).</p>`;
+    ${!fc&&!hasAdv&&complete?`<div class="alertbox good">Última${multi?'s':''} ${lines} concluída${multi?'s':''} 🎉</div>`:''}
+    <p class="note">Dica: clique numa conta do quadriculado para marcá-la como colocada, ou use ↑ ↓ e a barra de espaço (marca/desmarca ${fc?`as contas ${cl.code} ${multi?'das duas linhas':'da linha'}`:multi?'as duas linhas':'a linha'}). A montagem ${adv<0?'começa pela linha de base e sobe':'começa pela primeira linha e desce'}: “${sp2?'Próximas 2 linhas':'Próxima linha'}” e → seguem esse sentido.${fc?` As setas e “${sp2?'Próximas 2 linhas':'Próxima linha'}” pulam as linhas que não têm mais ${cl.code} para colocar.`:''}</p>`;
   drawRowStrip(rows);
-  const go=r=>{S.asm.row=r;S.asm.hoverRun=null;renderAssemble();requestDraw();scrollToRow()};
+  const go=asmGo;
   $$('#spanSeg button').forEach(b=>b.onclick=()=>setAsmSpan(+b.dataset.n));
-  $('#rPrev').onclick=()=>go(nextGroup(-1,g));
-  const nx=()=>go(nextGroup(1,g)); $('#rNext').onclick=nx; const n2=$('#rNext2'); if(n2)n2.onclick=nx;
-  $('#rNum').onchange=e=>{let v=groupStart(clamp((parseInt(e.target.value,10)||1)-1,0,S.h-1));if(!groupHasBeads(v)){const a=nextGroup(1,v),b=nextGroup(-1,v);v=a!==v?a:b}go(v)};
-  $('#rAll').onclick=()=>{setRowsDone(rows,!complete)};
+  $('#fcBtn').onclick=e=>{e.stopPropagation();$('#fcPop').hidden?openFcPop($('#fcBtn')):closeFcPop()};
+  if(!$('#fcPop').hidden){fcBtnEl=$('#fcBtn');fcBtnEl.setAttribute('aria-expanded','true')}      // a lista da cor continua aberta quando o painel é refeito
+  $('#rPrev').onclick=()=>go(nx(-1));
+  $('#rNext').onclick=()=>go(nx(1));
+  const n2=$('#rNext2'); if(n2)n2.onclick=passDone?()=>{if(nextC)setFcol(nextC)}:()=>go(nx(adv));
+  $('#rNum').onchange=e=>{
+    let v=groupStart(clamp((parseInt(e.target.value,10)||1)-1,0,S.h-1));
+    if(fc){if(!groupHas(v,fc,false)){const t=nearestGroup(v,x=>groupHas(x,fc,false));if(t>=0){v=t;toast(`Essa linha não tem ${cl.code}: fui para a mais perto que tem (${rowsLbl(t).replace(/^das? /,'')}).`)}}}
+    else if(!groupHasBeads(v)){const a=nextGroup(1,v),b=nextGroup(-1,v);v=a!==v?a:b}
+    go(v)};
+  $('#rAll').onclick=()=>{setRowsDone(rows,!complete,fc)};
   $$('#runs .run').forEach(el=>{
     const r=runs[+el.dataset.ix];
     el.onclick=()=>{const val=r.done===r.n?0:1;for(let x=r.x0;x<=r.x1;x++)S.done[r.y*S.w+x]=val;asmChanged()};
@@ -3012,13 +3131,13 @@ function drawRowStrip(rows){
   const dpr=window.devicePixelRatio||1,W=cvs.clientWidth||330,cell=W/S.w,lab=13+(nr-1)*RH+18,H=lab+9;
   cvs.width=Math.round(W*dpr);cvs.height=H*dpr;cvs.style.height=H+'px';
   const c=cvs.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
-  const r=Math.min(cell*0.46,8,nr>1?RH*0.46:8);
+  const r=Math.min(cell*0.46,8,nr>1?RH*0.46:8),fc=asmFc();
   rows.forEach((y,k)=>{
     const cy=13+k*RH;
     for(let x=0;x<S.w;x++){
       const v=S.grid[y*S.w+x],cx=(mx(x)+.5)*cell;
       if(!v){c.fillStyle=C.hole;c.beginPath();c.arc(cx,cy,Math.max(.8,r*.22),0,TAU);c.fill();continue}
-      c.globalAlpha=S.done[y*S.w+x]?.28:1;
+      c.globalAlpha=fc&&v!==fc?.16:S.done[y*S.w+x]?.28:1;      // passada de uma cor: as outras cores ficam só como referência da linha
       c.fillStyle=PALETTE[v-1].hex;c.beginPath();c.arc(cx,cy,r,0,TAU);c.fill();
       c.lineWidth=1;c.strokeStyle=C.edge;c.stroke();c.globalAlpha=1;
     }
@@ -3028,11 +3147,48 @@ function drawRowStrip(rows){
   for(let x=0;x<S.w;x++){const n=x+1;if(n===1||n%step===0)c.fillText(n,(x+.5)*cell,lab)}
   cvs.onclick=e=>{
     const rc=cvs.getBoundingClientRect(),xs=Math.floor((e.clientX-rc.left)/rc.width*S.w),x=xs>=0&&xs<S.w?mx(xs):-1,k=clamp(Math.floor((e.clientY-rc.top-2)/RH),0,nr-1),i=rows[k]*S.w+x;
-    if(x>=0&&x<S.w&&S.grid[i]){S.done[i]=S.done[i]?0:1;asmChanged()}
+    if(x>=0&&x<S.w&&S.grid[i]&&asmCan(i)){S.done[i]=S.done[i]?0:1;asmChanged()}
   };
 }
-function setRowsDone(rows,val){rows.forEach(y=>{for(let x=0;x<S.w;x++)if(S.grid[y*S.w+x])S.done[y*S.w+x]=val?1:0});asmChanged()}
+function setRowsDone(rows,val,fc){rows.forEach(y=>{for(let x=0;x<S.w;x++){const i=y*S.w+x;if(S.grid[i]&&(!fc||S.grid[i]===fc))S.done[i]=val?1:0}});asmChanged()}      // fc: só as contas dessa cor (passada de uma cor)
 function setRowDone(y,val){setRowsDone([y],val)}
+/* ---------- escolher a cor da passada (Linha por linha): lista flutuante no estilo das cores substitutas ---------- */
+let fcBtnEl=null;
+function placeFc(){
+  const pop=$('#fcPop');if(pop.hidden||!fcBtnEl)return;
+  const r=fcBtnEl.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let top=r.bottom+6;if(top+h>vh-8)top=r.top-h-6;if(top<8)top=Math.max(8,vh-h-8);
+  pop.style.left=clamp(r.right-w,8,Math.max(8,vw-w-8))+'px';pop.style.top=top+'px';
+}
+function openFcPop(anchor){
+  closeFcPop();fcBtnEl=anchor;
+  const list=[];for(let v=1;v<=NCOL;v++)if(counts[v])list.push(v);list.sort((a,b)=>counts[b]-counts[a]);      // a mesma ordem de "Cor por cor"
+  const cur=asmFc();
+  const all=`<button type="button" class="subrow${cur?'':' cur'}" data-v="0" title="Mostra, marca e navega por todas as contas de cada linha"><span class="swb"><span class="sw" style="background:conic-gradient(#e63946,#f4a261,#e9c46a,#4caf8a,#3d8fd1,#8e5bd6,#e63946)"></span></span><span class="nm"><b>Todas as cores</b><small>cada linha com todas as suas contas</small></span>${cur?'':'<span class="tag t2">em uso</span>'}</button>`;
+  $('#fcBody').innerHTML=all+list.map(v=>{
+    const p=PALETTE[v-1],n=counts[v],left=n-doneCounts[v],cf=confBadge(v);
+    return `<button type="button" class="subrow${v===cur?' cur':''}" data-v="${v}" title="Montar só as contas ${p.code} em cada linha"><span class="swb"><span class="sw" style="background:${p.hex};color:${p.ink}">${p.code}</span></span><span class="nm"><b>${esc(p.name)}</b><small>${left?`faltam ${fmt(left)} de ${fmt(n)}`:`as ${fmt(n)} já colocadas`}${cf?' '+cf:''}</small></span>${v===cur?'<span class="tag t2">em uso</span>':left?'':'<span class="tag t1">completa</span>'}</button>`}).join('');
+  $('#fcPop').hidden=false;anchor.setAttribute('aria-expanded','true');placeFc();
+  const f=$('#fcBody .subrow.cur')||$('#fcBody .subrow'),bd=$('#fcBody');
+  if(f){f.focus({preventScroll:true});const fr=f.getBoundingClientRect(),br=bd.getBoundingClientRect();bd.scrollTop+=fr.top-br.top-(br.height-fr.height)/2}      // a cor em uso aparece no meio da lista (sem rolar a página: rolar fecharia a lista)
+}
+function closeFcPop(){
+  const pop=$('#fcPop');if(pop.hidden)return;
+  pop.hidden=true;if(fcBtnEl){fcBtnEl.setAttribute('aria-expanded','false');if(document.activeElement===document.body||pop.contains(document.activeElement)){try{fcBtnEl.focus({preventScroll:true})}catch(e){}}}
+  fcBtnEl=null;
+}
+$('#fcClose').onclick=closeFcPop;
+$('#fcBody').addEventListener('click',e=>{const b=e.target.closest('.subrow');if(!b)return;closeFcPop();setFcol(+b.dataset.v)});
+$('#fcBody').addEventListener('keydown',e=>{
+  if(e.key===' '||e.key.startsWith('Arrow'))e.stopPropagation();      // com a lista aberta, setas e espaço são dela (não trocam de linha nem marcam contas por trás)
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  const rows=$$('#fcBody .subrow'),i=rows.indexOf(document.activeElement);if(i<0)return;
+  e.preventDefault();rows[clamp(i+(e.key==='ArrowDown'?1:-1),0,rows.length-1)].focus();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fcPop').hidden){closeFcPop();e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('mousedown',e=>{if($('#fcPop').hidden)return;if(!$('#fcPop').contains(e.target)&&!e.target.closest('#fcBtn'))closeFcPop()});
+window.addEventListener('resize',placeFc);
+document.addEventListener('scroll',e=>{if(!$('#fcPop').hidden&&!$('#fcPop').contains(e.target))closeFcPop()},true);
 function scrollToRow(){
   const top=RULER+S.asm.row*S.zoom,bot=top+rowSpanLen(S.asm.row)*S.zoom;
   if(top<stage.scrollTop+40||bot>stage.scrollTop+stage.clientHeight-80)stage.scrollTo({top:top-stage.clientHeight/2,behavior:'smooth'});
@@ -3086,8 +3242,8 @@ function cgWho(r){                        // como achar a conta de partida na pl
   if(r===S.asm.last)return 'a que você acabou de pôr';
   return 'a de anel verde na tela';
 }
-function cgNextColor(list){               // a próxima cor da lista (mesma ordem do painel) que ainda tem conta faltando
-  const v=S.asm.color,k=list.indexOf(v);
+function cgNextColor(list,from){          // a próxima cor da lista (mesma ordem do painel) que ainda tem conta faltando; `from` = a cor de onde partir (padrão: a da "Cor por cor"; a Linha por linha passa a da passada)
+  const v=from===undefined?S.asm.color:from,k=list.indexOf(v);
   for(let j=1;j<=list.length;j++){const c=list[(k+j)%list.length];if(c!==v&&counts[c]-doneCounts[c]>0)return c}
   return 0;
 }
@@ -3205,7 +3361,7 @@ function renderColorView(box,nav){
   cgDrawStrip();
   $('#cGo').onclick=cgPlace;
   $('#cSkip').onclick=()=>{
-    if(!bs.done){S.asm.view='row';S.asm.row=groupStart(bs.y);renderAssemble();requestDraw();scrollToRow();return}
+    if(!bs.done){S.asm.view='row';S.asm.fcol=0;S.asm.from=-1;S.asm.row=groupStart(bs.y);renderAssemble();requestDraw();scrollToRow();return}      // (a linha de base com todas as cores: sem passada de uma cor)
     if(cv0&&tg<0){if(nextC){S.asm.color=nextC;S.asm.tgt=-1;renderAssemble();requestDraw();cgZoom();cgFocus()}}else cgStep(1)};
   box.innerHTML=`<div class="note" style="margin:0 0 8px">Primeiro a linha de base; depois escolha uma cor: as contas dela que ainda faltam aparecem como bolinhas de anel azul, e o quadro acima diz onde pôr o dedo e quantas casas andar até a próxima (o caminho aparece numerado na tela). Clique nas contas para marcar como colocadas. Se a cor tem uma <b>parecida</b> no desenho, o quadro mostra o selo ≈ com o código dela: confira o código ao pegar a conta.</div>`+
     list.map(v=>{const p=PALETTE[v-1],d=doneCounts[v],n=counts[v];
@@ -3228,7 +3384,10 @@ function setMode(m){
   $('#paneAssemble').classList.toggle('on',m==='assemble');
   $('#paneCounts').classList.toggle('on',m==='create'&&S.tab==='counts');
   $('#paneProject').classList.toggle('on',m==='create'&&S.tab==='project');
-  if(m==='assemble'){S.asm.row=groupStart(clamp(S.asm.row,0,S.h-1));if(!groupHasBeads(S.asm.row))S.asm.row=nextGroup(1,-1);renderAssemble()}
+  if(m==='assemble'){
+    if(S.asm.fresh){const h=asmHome();if(h>=0){S.asm.row=h;S.asm.fresh=false}}      // desenho novo (ou carregado): começa pela linha de base (ou pela 1ª que ainda tem conta por colocar), não pelo alto
+    S.asm.row=groupStart(clamp(S.asm.row,0,S.h-1));if(!groupHasBeads(S.asm.row)){const h=asmHome();if(h>=0)S.asm.row=h}
+    renderAssemble()}
   if(m==='assemble'&&stage.clientWidth){      // contas com pelo menos 14 px mostram o código na linha atual: sobe o zoom se a linha inteira ainda couber
     const fit=Math.floor((stage.clientWidth-60-RULER)/S.w);
     if(S.zoom<14&&fit>=14){S.zoom=Math.min(fit,24);syncZoomUI()}
@@ -3267,7 +3426,8 @@ function setGrid(w,h,grid,name,keepStock=true){
   const before=snap();
   S.w=w;S.h=h;S.grid=grid;S.done=new Uint8Array(w*h);if(name!=null)S.name=name;
   S.tpl=null;S.tplDirty=false;S.sel=null;
-  S.asm.row=0;S.asm.color=0;S.hlLock=0;S.hl=0;
+  S.asm.row=0;S.asm.color=0;S.asm.fcol=0;S.asm.from=-1;S.asm.fresh=true;S.hlLock=0;S.hl=0;
+  if(S.mode==='assemble'){const h=asmHome();if(h>=0){S.asm.row=h;S.asm.fresh=false}}      // (a Montar já estava aberta: começa pela base do desenho novo)
   hist.undo.push(before);if(hist.undo.length>80)hist.undo.shift();hist.redo.length=0;
   layout();gridChanged();fitZoom();
 }
@@ -3367,6 +3527,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==nu
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Não consegui salvar (o armazenamento do navegador está cheio ou bloqueado)');return false}};
 S.asm.span=lsGet('beadstudio.asmspan',1)===2?2:1;
 S.asm.mirror=lsGet('beadstudio.asmmirror',1)!==0;
+S.asm.up=lsGet('beadstudio.asmdir',1)!==0;      // 1 = de baixo para cima (padrão: começa pela linha de base); 0 = de cima para baixo
 function loadMine(){const a=lsGet(MINE_KEY,[]);return Array.isArray(a)?a:[]}
 const saveMine=a=>lsSet(MINE_KEY,a);
 /* ajustes que você fez em templates do catálogo (ficam no navegador; o original continua guardado) */
@@ -4569,7 +4730,7 @@ function runImport(){
     }
   }
   if(!$('#impDither').checked)snapColors(px,empty,W,H,22);
-  let allowed=[];for(let v=1;v<=NCOL;v++)if(!ALIAS_OF[PALETTE[v-1].code])allowed.push(v);          // o H12 e a B12 não existem como contas separadas
+  let allowed=[];for(let v=1;v<=NCOL;v++)if(!ALIAS_OF[PALETTE[v-1].code])allowed.push(v);          // o H12 não existe como conta separada (é a A1)
   if($('#impStock').checked&&Object.keys(S.stock).length){const a=allowed.filter(v=>(S.stock[PALETTE[v-1].code]||0)>0);if(a.length)allowed=a}
   const nearCache=new Map();
   const nearest=(r,g,b,set)=>{
@@ -4690,6 +4851,7 @@ function renderOffscreen(cs,{guide=false}={}){
 }
 $('#mPng').onclick=()=>renderOffscreen(Math.max(8,Math.min(28,Math.floor(2400/Math.max(S.w,S.h))))).toBlob(b=>download(safeName()+'.png',b));
 $('#asmMirror').onchange=e=>setAsmMirror(e.target.checked);
+$('#asmUp').onchange=e=>{setAsmDir(e.target.checked);e.target.blur()};      // (sem o foco na caixa, a barra de espaço e as setas voltam a marcar e trocar de linha em vez de mexer nela)
 $('#mMirror').onclick=()=>setAsmMirror(!S.asm.mirror);
 $('#mGuide').onclick=()=>{if(!total){toast('Faça um desenho primeiro');return}renderOffscreen(Math.max(20,Math.min(36,Math.floor(3000/Math.max(S.w,S.h)))),{guide:true}).toBlob(b=>download(safeName()+'-guia.png',b))};
 $('#mList').onclick=async()=>{
@@ -4710,15 +4872,17 @@ window.addEventListener('keydown',e=>{
   if(k==='escape'){clearSel();return}
   if(ctrl&&k==='a'){e.preventDefault();selectAll();if(S.mode==='create')setTool('select');else{S.selOn=true;syncSelUI()}return}
   if(k===' '&&!ctrl){e.preventDefault();
-    if(S.mode==='assemble'&&S.asm.view==='row'&&!e.repeat){const rows=groupRows(S.asm.row);setRowsDone(rows,rows.some(y=>runsForRow(y).some(r=>r.done<r.n)))}
+    if(S.mode==='assemble'&&S.asm.view==='row'&&!e.repeat){const rows=groupRows(S.asm.row),fc=asmFc();setRowsDone(rows,rows.some(y=>runsForRow(y).some(r=>(!fc||r.v===fc)&&r.done<r.n)),fc)}
     else if(S.mode==='assemble'&&S.asm.view==='color'&&!e.repeat)cgPlace();
     else if(S.mode==='create'){spaceDown=true;stage.classList.add('grab')}
     return}
   if(S.mode==='assemble'){
     if(k==='s'&&!ctrl){S.selOn=!S.selOn;syncSelUI();return}
     if(S.asm.view==='color'){if(k==='arrowdown'||k==='arrowright'){e.preventDefault();cgStep(1)}if(k==='arrowup'||k==='arrowleft'){e.preventDefault();cgStep(-1)}return}
-    if(k==='arrowdown'||k==='arrowright'){e.preventDefault();S.asm.row=nextGroup(1,S.asm.row);renderAssemble();requestDraw();scrollToRow()}
-    if(k==='arrowup'||k==='arrowleft'){e.preventDefault();S.asm.row=nextGroup(-1,S.asm.row);renderAssemble();requestDraw();scrollToRow()}
+    if(k==='arrowdown'){e.preventDefault();asmStep(1)}      // ↑ ↓ andam sempre para cima e para baixo na tela; → e ← seguem (e voltam) o sentido da montagem (padrão: de baixo para cima)
+    if(k==='arrowup'){e.preventDefault();asmStep(-1)}
+    if(k==='arrowright'){e.preventDefault();asmStep(asmAdv())}
+    if(k==='arrowleft'){e.preventDefault();asmStep(-asmAdv())}
     return;
   }
   const map={b:'pencil',e:'eraser',g:'fill',i:'picker',l:'line',r:'rect',o:'ellipse',s:'select',m:'move'};
@@ -5089,9 +5253,18 @@ var HELP=[
   <h3>Montar na placa (modo Montar)</h3><p class="hlead">Um guia para colocar as contas sem se perder. O progresso fica salvo.</p>
   <h4>Linha por linha</h4>
   <ul><li>A linha atual fica destacada: as contas dela aparecem como bolinhas de anel azul com o código escrito no meio (no modo pixel também, para a cor não vazar para fora do anel). O painel mostra as contas da linha, em ordem, da esquerda para a direita, e quantas de cada cor separar antes.</li>
-  <li><b>Por vez</b>: 1 ou 2 linhas.</li>
+  <li><b>Por vez</b>: 1 ou 2 linhas (os pares de linhas são contados de baixo para cima).</li>
+  <li><b>A montagem começa pela linha de base</b> (a de baixo do desenho) <b>e sobe</b>: <b>Próxima linha</b> vai para a linha de cima. Se um desenho já tem contas colocadas, a Montar abre na primeira linha que ainda falta. Quem prefere montar de cima para baixo desliga <b>Montar de baixo para cima</b>, no alto do painel da Montar (a escolha fica lembrada).</li>
   <li>Clique numa conta da placa para marcá-la como colocada, ou use <b>Marcar linha toda</b> e <b>Próxima linha</b>. Esses botões, as setas e o número da linha ficam sempre no mesmo lugar, presos no alto do painel; só a lista de contas embaixo muda de uma linha para outra.</li>
-  <li>Teclado: <kbd>↑</kbd> <kbd>↓</kbd> trocam de linha e a <kbd>barra de espaço</kbd> marca ou desmarca a linha inteira.</li></ul>
+  <li>Teclado: <kbd>↑</kbd> <kbd>↓</kbd> andam para cima e para baixo na tela, <kbd>→</kbd> segue o sentido da montagem (de baixo para cima, por padrão) e <kbd>←</kbd> volta; a <kbd>barra de espaço</kbd> marca ou desmarca a linha inteira.</li></ul>
+  <h4>Linha por linha com uma cor (passadas)</h4>
+  <p>Para moldes grandes: em vez de pôr todas as cores de cada linha, faça uma <b>passada</b> por cor. Por exemplo, só os pretos de cada linha primeiro; depois de passar o desenho todo, escolha outra cor e passe as linhas de novo.</p>
+  <ul><li>Em <b>Cor</b> (logo abaixo de <b>Por vez</b>) escolha a cor da passada; <b>Todas as cores</b> volta ao normal. A lista mostra quantas contas faltam de cada cor.</li>
+  <li>Com uma cor escolhida, a lista, a faixa e o quadriculado só destacam as contas dela (o resto fica apagado, só de referência). <b>Marcar</b>, a barra de espaço e o clique (ou arrastar) na placa só marcam as contas dessa cor.</li>
+  <li><b>Próxima linha</b>, <kbd>→</kbd> e <kbd>↑</kbd> <kbd>↓</kbd> pulam as linhas (ou pares de linhas) que não têm mais conta dessa cor para colocar. Quando o grupo seguinte não é o vizinho, o quadro da passada diz <b>quantas linhas pular</b> a partir das contas que você já colocou (a placa não tem números).</li>
+  <li><b>Cada passada começa pela base:</b> ao escolher uma cor, a tela vai para a linha mais baixa que ainda tem contas dela por colocar e a passada sobe a partir dali (com <b>Montar de baixo para cima</b> desligado, começa pela mais alta e desce). Se a passada ficou pela metade, escolher a cor de novo volta exatamente para onde ela parou.</li>
+  <li>Quando a cor acaba, o botão vira <b>Próxima cor</b>, que começa a passada da próxima cor da lista (a mesma ordem de “Cor por cor”), de novo pela base.</li>
+  <li>Funciona com <b>1 linha</b> ou <b>2 linhas</b> por vez, com a figura espelhada ou não.</li></ul>
   <h4>Espelhado (para virar com fita)</h4>
   <p>Quem cobre a placa com fita e vira a peça a recebe espelhada. Por isso a <b>Montar</b> e o <b>Guia de montagem (PNG)</b> mostram a figura <b>espelhada</b> (padrão ligado): monte exatamente o que está na tela e, depois de virar, ela fica do lado certo. Os números de coluna são os da tela, da esquerda para a direita. Desligue em <b>Espelhado</b> (painel da Montar) ou em <b>Menu → Montagem e guia espelhados</b>. Só a exibição muda: o molde, o Criar, a galeria e a <b>Imagem (PNG)</b> continuam na visão normal.</p>
   <h4>Cor por cor</h4><p>Mostra uma cor de cada vez, com todas as posições dela — bom para quem gosta de colocar todas as contas de uma cor de uma vez. As contas dela que ainda faltam aparecem como <b>bolinhas de anel azul</b> (no modo pixel a cor fica só dentro do anel), as que já estão na placa aparecem com a cor cheia e o resto do desenho, mais claro, ajuda a se localizar. Se ela tem uma cor <b>parecida</b> no desenho (bege e creme, por exemplo), o selo ≈ com o código da parecida aparece no quadro do guia e na lista.</p>
@@ -5467,6 +5640,7 @@ var CAT_MINI_PICK={
  'zero-no-tsukaima':['Louise (Zero no Tsukaima, chibi)','h'],'miss-kobayashis-dragon-maid':["Kanna Kamui (Miss Kobayashi's Dragon Maid, chibi)",'h'],'shangri-la-frontier':['Sunraku (Shangri-La Frontier, chibi)','h'],
  'record-of-ragnarok':['Adão (Record of Ragnarok, chibi)','h'],'fate-grand-order':['Shuten-dōji (Fate/Grand Order, chibi)','h'],
  'toy-story':['Woody (Toy Story, pixel)','h'],'transformers':['Optimus Prime (Transformers, pixel)','h'],'godzilla':['Godzilla (chibi, sopro atômico rosa)','h'],'dororo':['Hyakkimaru (Dororo, chibi)','h'],'zatch-bell':['Zatch Bell (Zatch Bell!, chibi)','h'],
+ 'shin-chan':['Shin-chan (Crayon Shin-chan, chibi)','h'],'pingu':['Pingu (foto de documento, gráfico)','h'],'animal-crossing':['Isabelle (Animal Crossing, chibi)','h'],'borboletas':['Borboleta pavão (gráfico)','f'],'plantas':['Suculenta rosada em vaso de terracota (gráfico)','f'],
  'supernatural':['Símbolo anti-possessão (Supernatural, gráfico)','f'],'monster-high':['Draculaura (Monster High, chibi, gráfico)','h'],'snoopy':['Snoopy (gráfico)','f'],'south-park':['Eric Cartman (South Park, chibi, pixel)','f']
 };
 var catMiniPick={};

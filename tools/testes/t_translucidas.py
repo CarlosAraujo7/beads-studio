@@ -49,13 +49,13 @@ async def main():
         # (desenho de teste, antes dos menus: os botões de cor só existem no editor) desenho de teste com cores do kit: Contas por cor, submenu de substitutas, etiqueta
         await b.js("""(()=>{const w=8,h=8,g=new Uint8Array(w*h);const cs=[CODE_IDX.B8,CODE_IDX.C7,CODE_IDX.D15,CODE_IDX.H7,CODE_IDX.R5];
           for(let i=0;i<g.length;i++)g[i]=cs[i%cs.length];setGrid(w,h,g,'Teste translúcidas');setView('edit')})()""", 0.8)
-        # 3) "Todas as cores": 143 botões (a B12 não existe), 24 com o reflexo (.tr), dica com "translúcida", agrupados por família
+        # 3) "Todas as cores": 144 botões (as 120 do kit, com o B12 e o H12, + as 24 translúcidas), 24 com o reflexo (.tr), dica com "translúcida", agrupados por família
         await b.js("document.getElementById('palMore').click()", 0.6)
         r = J(await b.js("""JSON.stringify({total:document.querySelectorAll('#palBody .hexbtn').length,tr:document.querySelectorAll('#palBody .hexbtn.tr').length,
           dica:(document.querySelector('#palBody .hexbtn.tr')||{}).title,contador:document.querySelector('#palMore .palcount').textContent,
           grupos:[...document.querySelectorAll('#palBody .pgroup h4')].map(h=>h.textContent.trim().slice(0,40)),brilho:getComputedStyle(document.querySelector('#palBody .hexbtn.tr .hexfill'),'::before').content})"""))
         print('todas as cores:', {k: v for k, v in r.items() if k != 'grupos'}, r['grupos'])
-        chk('menu Todas as cores: 143 botões, 24 translúcidos com reflexo e dica', r['total'] == 143 and r['tr'] == 24 and 'translúcida' in (r['dica'] or '') and r['contador'] == '143' and r['brilho'] not in ('none', 'normal'))
+        chk('menu Todas as cores: 144 botões, 24 translúcidos com reflexo e dica', r['total'] == 144 and r['tr'] == 24 and 'translúcida' in (r['dica'] or '') and r['contador'] == '144' and r['brilho'] not in ('none', 'normal'))
         await b.shot(OUT + 'transl_todas_as_cores_claro.png')
         await b.js("applyTheme('dark')", 0.4)
         await b.shot(OUT + 'transl_todas_as_cores_escuro.png')
