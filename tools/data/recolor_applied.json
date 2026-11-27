@@ -4548,5 +4548,10 @@
 "sha": "239887210526934db3cefb45089866403aff72c7",
 "mapa": "letras (rc_letters)",
 "data": "2026-11-03"
+},
+"alphonse-elric-fullmetal-alchemist-armadura-corpo-inteiro-grafico": {
+"sha": "fad6134b592f79000bd8006ea0fd96eac85d423f",
+"mapa": "Alphonse corpo inteiro refeito no tamanho original 51x58 pelos codigos impressos (tools/alphonse_fiel.py); H6 do grafico fica H7",
+"data": "2026-11-26"
 }
 }
